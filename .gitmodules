@@ -1,0 +1,8 @@
+[submodule "interface"]
+	path = interface
+    url = git@github.com:Revilum/model-railway-interface.git
+    branch = main
+[submodule "simulator"]
+	path = simulator
+    url = git@git.informatik.uni-kiel.de:ag-rtsys/railway/railway-4.1-simulation.git
+    branch = M1-stable # Todo update to main, when main circuit branch is merged

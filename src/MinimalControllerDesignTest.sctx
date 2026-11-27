@@ -1,0 +1,17 @@
+import "Interface.sctx"
+
+scchart MinimalController extends Interface {
+    region "Main" {
+        initial state init {
+            initial state A
+            go to B
+            state B
+            go to C
+            state C
+            go to B
+        }
+        go to do_something
+
+        state do_something {}
+    }
+}

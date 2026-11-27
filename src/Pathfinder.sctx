@@ -1,0 +1,68 @@
+/**
+  Finds a path between the following regions by using a precalculated lookup.
+  KH_LN_3 ... KH_LN_6 -> KH_LN_N
+  KH_ST_0 ... KH_LN_7 -> KH_LN_W
+  KH_ST_6 ... KH_LN_2 -> KH_LN_E
+  KH_ST_1 ... KH_ST_5 -> KH_LN_S
+*/
+
+scchart PathFinder {
+    const int KH_LN_N = 0
+    const int KH_LN_W = 1
+    const int KH_LN_E = 2
+    const int KH_LN_S = 3
+
+    input int start
+    input int destination
+    /** Stores all segments needed to drive on to arrive at the destination */
+    output int path[4]
+
+    initial state Init
+    if start == KH_LN_N do path += {KH_LN_N} go to START_N
+    if start == KH_LN_W do path += {KH_LN_W} go to START_W
+    if start == KH_LN_E do path += {KH_LN_E} go to START_E
+    if start == KH_LN_S do path += {KH_LN_S} go to START_S
+    go to Error
+    
+    connector state START_N
+    immediate if destination == KH_LN_N do path = {null} go to Final
+    immediate if destination == KH_LN_W do path += {KH_LN_W} go to Final
+    immediate if destination == KH_LN_E do path += {KH_LN_E} go to Final
+    immediate if destination == KH_LN_S do path += {KH_LN_E, KH_LN_S} go to Final
+    immediate go to Error
+    
+    connector state START_W
+    immediate if destination == KH_LN_W do path = {null} go to Final
+    immediate if destination == KH_LN_N do path += {KH_LN_N} go to Final
+    immediate if destination == KH_LN_S do path += {KH_LN_S} go to Final
+    immediate if destination == KH_LN_E do path += {KH_LN_N, KH_LN_E} go to Final
+    immediate go to Error
+    
+    connector state START_E
+    immediate if destination == KH_LN_E do path = {null} go to Final
+    immediate if destination == KH_LN_S do path += {KH_LN_S} go to Final
+    immediate if destination == KH_LN_N do path += {KH_LN_N} go to Final
+    immediate if destination == KH_LN_W do path += {KH_LN_S, KH_LN_W} go to Final
+    immediate go to Error
+    
+    connector state START_S
+    immediate if destination == KH_LN_S do path = {null} go to Final
+    immediate if destination == KH_LN_W do path += {KH_LN_W} go to Final
+    immediate if destination == KH_LN_E do path += {KH_LN_E} go to Final
+    immediate if destination == KH_LN_N do path += {KH_LN_W, KH_LN_N} go to Final
+    immediate go to Error
+
+    /*
+    connector state DESTINATION_N
+    immediate go to Final
+    connector state DESTINATION_W
+    immediate go to Final
+    connector state DESTINATION_E
+    immediate go to Final
+    connector state DESTINATION_S
+    immediate go to Final
+    */
+
+    state Error
+    final state Final
+}

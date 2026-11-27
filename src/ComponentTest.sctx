@@ -1,0 +1,155 @@
+
+/**
+    A file for Testing the different non-Track components.
+    This file currently uses Clocks and For Regions. For testing purposes, these might need to be
+    exchanged once testing is possible.
+
+    lights, switches and the crossing toggle every second, 
+    the signals cycle through all possible combinations over 8 seconds
+ */
+@ClocksUseSD
+scchart ComponentTest {
+
+   //needed for timed automata. Doesn't work currently.
+    clock clk
+    // WARNING: This breaks RailSL probably
+    const int DIR_NONE = 0
+    const int DIR_FORWARD = 1
+    const int DIR_BACKWARD = 2
+    const int DIR_UNKNOWN = 3
+
+    /*
+    contacts[track_id][num][direction/count]
+    num: first or second contact on the track
+    NOTE: If a track has no contact the input values are undefined for the track segment.
+    0: direction of type DIR_* (in TCP protocol "type")
+    1: count TODO: What are these values??
+    */
+    input int contacts[48][2][2]
+
+    output bool lights[24]
+    
+    const bool STRAIGHT = false
+    const bool BRANCH = true
+    output bool points[30]
+
+    // signed byte negative: backwards
+    //WARNING: This breaks RailSL probably
+    output int trackSpeeds[48]
+    //signals[track_id][num][red/yellow/green]
+    // TODO: RailSL stuff + maybe interface people will manage this
+    output bool signals[48][2][3]  
+
+    output bool closeGate
+    output bool muteBell
+
+    // funny constants hahaha
+    const int KH_ST_0 = 0
+    const int KH_ST_1 = 1
+    const int KH_ST_2 = 2
+    const int KH_ST_3 = 3
+    const int KH_ST_4 = 4
+    const int KH_ST_5 = 5
+    const int KH_ST_6 = 6
+
+    const int KH_LN_0 = 7
+    const int KH_LN_1 = 8
+    const int KH_LN_2 = 9
+    const int KH_LN_3 = 10
+    const int KH_LN_4 = 11
+    const int KH_LN_5 = 12
+    const int KH_LN_6 = 13
+    const int KH_LN_7 = 14
+    const int KH_LN_8 = 15
+
+    const int KIO_LN_0 = 16
+    const int KIO_LN_1 = 17
+
+    const int OC_ST_0 = 18
+    const int OC_ST_1 = 19
+    const int OC_ST_2 = 20
+    const int OC_ST_3 = 21
+    const int OC_ST_4 = 22
+
+    const int OC_LN_0 = 23
+    const int OC_LN_1 = 24
+    const int OC_LN_2 = 25
+    const int OC_LN_3 = 26
+    const int OC_LN_4 = 27
+    const int OC_LN_5 = 28
+
+    const int OC_JCT_0 = 29
+    const int IC_JCT_0 = 30
+
+    const int IC_LN_0 = 31
+    const int IC_LN_1 = 32
+    const int IC_LN_2 = 33
+    const int IC_LN_3 = 34
+    const int IC_LN_4 = 35
+    const int IC_LN_5 = 36
+
+    const int IC_ST_0 = 37
+    const int IC_ST_1 = 38
+    const int IC_ST_2 = 39
+    const int IC_ST_3 = 40
+    const int IC_ST_4 = 41
+
+    const int IO_LN_0 = 42
+    const int IO_LN_1 = 43
+    const int IO_LN_2 = 44
+
+    const int OI_LN_0 = 45
+    const int OI_LN_1 = 46
+    const int OI_LN_2 = 47
+
+  region for i: lights{
+    initial state Lights is Toggle(lights[i] to out)
+  }
+
+  region for i: points{
+    initial state Switches is Toggle(points[i] to out)
+  }
+
+  /**
+    For each Signal, this region cycles through all possible light combinations.
+    the counter repeatedly counts from 0 to 7, and the bits of the counter are used to set the lights.
+  */
+  region for i: signals{
+    initial state Signals{
+      int counter = 0    
+      clock t
+        initial state SignalSub
+          if t >= 1000 do t = 0; counter++;counter%=8;
+                          signals[i][0][0] = (counter & 1) > 0;
+                          signals[i][0][1] = (counter & 2) > 0;
+                          signals[i][0][2] = (counter & 4) > 0;
+                          signals[i][1][0] = (counter & 1) > 0;
+                          signals[i][1][1] = (counter & 2) > 0;
+                          signals[i][1][2] = (counter & 4) > 0 go to SignalSub
+    }
+  }
+
+  region Crossing{
+    region{
+      initial state Bell is Toggle(muteBell to out)
+    }
+    region{
+      initial state Gate is Toggle(closeGate to out)
+    }
+  }
+}
+
+/**
+    Toggles output every 1000ms
+*/
+@ClocksUseSD
+scchart Toggle{
+  output bool out
+  clock t
+  
+  initial state Off
+    if t >= 1000 do out = true; t = 0 go to On
+  
+  state On
+    if t >= 1000 do out = false; t = 0 go to Off
+}
