@@ -11,7 +11,7 @@ fi
 # Directory this script is in
 SCRIPT_DIR="$(cd -- "$(dirname -- "$0")" && pwd)"
 
-# Copy everything to compile into the interface repo
+# Copy everything to compile into a temporary directory
 mkdir -p tmp
 cp $@ tmp
 trap "rm -rf tmp" EXIT INT TERM
