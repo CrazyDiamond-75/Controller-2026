@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 
 # Run `git pull` in every submodule, and let them also recursively do that
 # The current tree is:
