@@ -6,5 +6,16 @@
 # |- Interface - KiCoOO
 # |- Simulator
 # As KiCoOO will probably not introduce breaking changes for now, these commands should be fine.
-git submodule foreach --recursive git checkout main
-git submodule foreach --recursive git pull
+
+cd ./interface
+git checkout main
+git pull
+
+cd ./KiCoOO
+git checkout main
+git pull
+
+cd ../../simulator
+git checkout M1-stable
+git pull
+
