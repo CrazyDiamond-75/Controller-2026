@@ -1,0 +1,19 @@
+import * from "interface.sctx"
+
+scchart State {
+    
+    const int NUM_TRACK_SEGMENTS = 48
+
+    // 0 is free
+    // 1 reserved forward
+    // -1 reserved backward
+    int PathStates[NUM_TRACK_SEGMENTS]
+
+    // Segment IDs of in path
+    // -1 is a delimiter between groups of segments that cannot have trains driging in both directions
+    const int PATH_FORWARD[] = [KH_ST_1, KH_ST_6, KH_LN_0, KH_LN_1, KH_LN_2, -1, KH_LN_3, KH_LN_5, -1, KH_LN_7, KH_LN_8, KH_ST_0]
+    const int PATH_BACKWARD[] = [KH_ST_5, KH_ST_0, KH_LN_8, KH_LN_7, -1, KH_LN_6, KH_LN_4, -1, KH_LN_2, KH_LN_1, KH_LN_0, KH_ST_6]
+
+    const int PATHS[][] = [PATH_FORWARD, PATH_BACKWARD]
+    
+}

@@ -1,0 +1,7 @@
+import * from "SimpleMutualExclusionSharedState.sctx"
+import * from "interface.sctx"
+
+
+scchart Train {
+    
+}
