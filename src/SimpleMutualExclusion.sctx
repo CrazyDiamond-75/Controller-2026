@@ -1,20 +1,187 @@
 /*
 Runs two trains in the outer (red ring) in opposite directions.
+All track ranges are inclusive and forward unless said otherwise.
 */
 
 
 scchart SimpleMutualExclusion {
-    const int NUM_TRACK_SEGMENTS = 48
 
-    // 0 is free
-    // 1 reserved forward
-    // -1 reserved backward
-    int PathStates[NUM_TRACK_SEGMENTS]
+    // mutexes. 1 is reserved forward, -1 backward
+    int MUTEX_TRACKS_RIGHT = 0 // includes everything from KH_ST_6 to KH_LN_2
+    int MUTEX_TRACKS_LEFT = 0 // includes everythig from KH_LN_4 to KH_ST_5
 
-    // Segment IDs of in path
-    // -1 is a delimiter between groups of segments that cannot have trains driging in both directions
-    const int PATH_FORWARD[] = [KH_ST_1, KH_ST_6, KH_LN_0, KH_LN_1, KH_LN_2, KH_LN_3, KH_LN_5, KH_LN_7, KH_LN_8, KH_ST_0]
-    const int PATH_BACKWARD[] = [KH_ST_5, KH_ST_0, KH_LN_8, KH_LN_7, KH_LN_6, KH_LN_4, KH_LN_2, KH_LN_1, KH_LN_0, KH_ST_6]
+    const int TRACKS_RIGHT[] = [KH_ST_6, KH_LN_0, KH_LN_1, KH_LN_2]
+    // analogously from 
+    const int TRACKS_LEFT[] = [KH_LN_7, KH_LN_8, KH_ST_0]
+    
 
+    region TrainForward {
+        initial state Start {
+            // we are standing on KH_ST_1
+            // try get mutex for next segment group (right)
+            if MUTEX_TRACKS_RIGHT == 0 do MUTEX_TRACKS_RIGHT = 1 go SetUpPointsRight
+        }
 
+        state SetUpPointsRight {
+            // to leave the station, we need to set point 8 to straight
+            entry do points[8] = STRAIGHT
+            // to stay on the red loop, we need to set point 9 to straight
+            entry do points[9] = STRAIGHT
+            // to enter KH_LN_4/KH_LN_6, which is where we can pass the train going in the other direction, set point 15 to branch
+            entry do points[15] = BRANCH
+            go DriveRight
+        }
+
+        state DriveRight {
+            int count
+            entry do count = contacts[KH_LN_6][0][1] // count of how often that contact has been triggered yet
+
+            // set spedes from KH_ST_1 to KH_LN_6
+            entry do trackSpeeds[KH_ST_1] = 63 // we start on this track, so half speed
+            for t : TRACKS_RIGHT entry do trackSpeeds[t] = 127 // intermediate tracks to full speed
+            entry do trackSpeeds[KH_LN_4] = 127 // slow down on this track, so half speed
+            entry do trackSpeeds[KH_LN_6] = 0 // we want to stop on this track
+
+            // train is driving now, so lets wait until we know it has entered KH_LN_6
+            // read current trigger count and compare it to initial trigger count
+            if contacts[KH_LN_6][0][1] > count go StandbyIntermediate
+        }
+
+        state StandbyIntermediate {
+            // turn off tracks
+            entry do trackSpeeds[KH_ST_1] = 0
+            for t : TRACKS_RIGHT entry do trackSpeeds[t] = 0
+            entry do trackSpeeds[KH_LN_4] = 0
+
+            // release mutex
+            entry do MUTEX_TRACKS_RIGHT = 0
+
+            // try get left mutex
+            if MUTEX_TRACKS_LEFT == 0 do MUTEX_TRACKS_LEFT = 1 go SetUpPointsLeft
+        }
+
+        state SetUpPointsLeft {
+            // need point 14 to be straight to leave the track
+            entry do points[14] = STRAIGHT
+            // need point 0 to be traight to get onto KH_ST_0
+            entry do points[0] = STRAIGHT
+            // need 1 to branch and 2/3/4 to be straight to get onto KH_ST_1
+            entry do points[1] = BRANCH
+            entry do points[2] = STRAIGHT
+            entry do points[3] = STRAIGHT
+            entry do points[4] = STRAIGHT
+            go DriveLeft
+        }
+
+        state DriveLeft {
+            int count
+            entry do count = contacts[KH_ST_1][0][1] // count of how often that contact has been triggered yet
+
+            // set up speeds for segments from KH_LN_6 to KH_ST_1
+            entry do trackSpeeds[KH_LN_6] = 127 // we start on this track, so half speed
+            for t : TRACKS_LEFT entry do trackSpeeds[t] = 127 // intermediate tracks to full speed
+            entry do trackSpeeds[KH_ST_0] = 127 // slow down on this track, so half speed
+            entry do trackSpeeds[KH_ST_1] = 63 // we want to stop on this track - but we cant do it like we did previously
+
+            if contacts[KH_ST_1][0][1] > count + 1 go StopOnStation
+        }
+
+        state StopOnStation {
+            // set up speeds for segments from KH_LN_6 to KH_ST_1
+            entry do trackSpeeds[KH_LN_6] = 0
+            for t : TRACKS_LEFT entry do trackSpeeds[t] = 0
+            entry do trackSpeeds[KH_ST_0] = 0
+            entry do trackSpeeds[KH_ST_1] = 0
+
+            // release mutex for left 
+            entry do MUTEX_TRACKS_LEFT = 0
+            go Start
+        }
+
+    }
+
+    region TrainBackward {
+        initial state Start {
+            // we are standing on KH_ST_5
+            // try get mutex for next segment group (right)
+            if MUTEX_TRACKS_LEFT == 0 do MUTEX_TRACKS_LEFT = -1 go SetUpPointsLeft
+        }
+
+        state SetUpPointsLeft {
+            // to leave the station, we need to set point 1 to straight
+            entry do points[1] = STRAIGHT
+            // to stay on the red loop, we need to set point 0 to straight
+            entry do points[0] = STRAIGHT
+            // to enter KH_LN_3/KH_LN_5, which is where we can pass the train going in the other direction, set point 14 to branch
+            entry do points[14] = BRANCH
+            go DriveLeft
+        }
+
+        state DriveLeft {
+            int count
+            entry do count = contacts[KH_LN_3][1][1] // count of how often that contact has been triggered yet
+
+            // set spedes from KH_ST_1 to KH_LN_6
+            entry do trackSpeeds[KH_ST_5] = -64 // we start on this track, so half speed
+            for t : TRACKS_LEFT entry do trackSpeeds[t] = -128 // intermediate tracks to full speed
+            entry do trackSpeeds[KH_LN_5] = -64 // slow down on this track, so half speed
+            entry do trackSpeeds[KH_LN_3] = 0 // we want to stop on this track
+
+            // train is driving now, so lets wait until we know it has entered KH_LN_3
+            // read current trigger count and compare it to initial trigger count
+            if contacts[KH_LN_3][1][1] > count go StandbyIntermediate
+        }
+
+        state StandbyIntermediate {
+            // turn off tracks
+            entry do trackSpeeds[KH_ST_5] = 0
+            for t : TRACKS_LEFT entry do trackSpeeds[t] = 0
+            entry do trackSpeeds[KH_LN_5] = 0
+
+            // release mutex
+            entry do MUTEX_TRACKS_LEFT = 0
+
+            // try get left mutex
+            if MUTEX_TRACKS_RIGHT == 0 do MUTEX_TRACKS_RIGHT = -1 go SetUpPointsRight
+        }
+
+        state SetUpPointsRight {
+            // need point 15 to be straight to leave the track
+            entry do points[15] = STRAIGHT
+            // need point 9 to be traight to get onto KH_ST_6
+            entry do points[9] = STRAIGHT
+            // need 8 to branch and 5/6/7 to be straight to get onto KH_ST_5
+            entry do points[8] = BRANCH
+            entry do points[5] = STRAIGHT
+            entry do points[6] = STRAIGHT
+            entry do points[7] = STRAIGHT
+            go DriveRight
+        }
+
+        state DriveRight {
+            int count
+            entry do count = contacts[KH_ST_5][1][1] // count of how often that contact has been triggered yet
+
+            // set up speeds for segments
+            entry do trackSpeeds[KH_LN_3] = -64 // we start on this track, so half speed
+            for t : TRACKS_RIGHT entry do trackSpeeds[t] = -128 // intermediate tracks to full speed
+            entry do trackSpeeds[KH_ST_6] = -64 // slow down on this track, so half speed
+            entry do trackSpeeds[KH_ST_5] = -64 // we want to stop on this track - but we cant do it like we did previously
+
+            if contacts[KH_ST_5][1][1] > count + 1 go StopOnStation
+        }
+
+        state StopOnStation {
+            // set up speeds for segments
+            entry do trackSpeeds[KH_LN_3] = 0 // we start on this track, so half speed
+            for t : TRACKS_RIGHT entry do trackSpeeds[t] = 0 // intermediate tracks to full speed
+            entry do trackSpeeds[KH_ST_6] = 0 // slow down on this track, so half speed
+            entry do trackSpeeds[KH_ST_5] = 0 // we want to stop on this track - but we cant do it like we did previously
+
+            // release mutex for left 
+            entry do MUTEX_TRACKS_LEFT = 0
+            go Start
+        }
+
+    }
 }
