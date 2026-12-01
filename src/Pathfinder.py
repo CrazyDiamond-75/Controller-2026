@@ -1,23 +1,24 @@
 # GRAPH SETUP
-# NODES
-KH_ST_0: int = 0
-KH_ST_1: int = 1
-KH_ST_2: int = 2
-KH_ST_3: int = 3
-KH_ST_4: int = 4
-KH_ST_5: int = 5
-KH_ST_6: int = 6
-KH_LN_0: int = 7
-KH_LN_1: int = 8
-KH_LN_2: int = 9
-KH_LN_3: int = 10
-KH_LN_4: int = 11
-KH_LN_5: int = 12
-KH_LN_6: int = 13
-KH_LN_7: int = 14
-KH_LN_8: int = 15
-KIO_LN_0: int = 16
-KIO_LN_1: int = 17
+
+# Normal valid nodes. If they have two possible driving directions, we consider the forward direction here.
+KH_ST_0_F: int = 0
+KH_ST_1_F: int = 1
+KH_ST_2_F: int = 2
+KH_ST_3_F: int = 3
+KH_ST_4_F: int = 4
+KH_ST_5_F: int = 5
+KH_ST_6_F: int = 6
+KH_LN_0_F: int = 7
+KH_LN_1_F: int = 8
+KH_LN_2_F: int = 9
+KH_LN_3_F: int = 10
+KH_LN_4_F: int = 11
+KH_LN_5_F: int = 12
+KH_LN_6_F: int = 13
+KH_LN_7_F: int = 14
+KH_LN_8_F: int = 15
+KIO_LN_0_F: int = 16
+KIO_LN_1_F: int = 17
 OC_ST_0: int = 18  # Should not be used in the constructed graph.
 OC_ST_1: int = 19
 OC_ST_2: int = 20
@@ -48,32 +49,70 @@ IO_LN_2: int = 44
 OI_LN_0: int = 45
 OI_LN_1: int = 46
 OI_LN_2: int = 47
-OC_ST_0_S: int = 48  # Represents OC_ST_0 routing from OC_LN_5 or KIO_LN_1 onto OC_ST_+
-OC_ST_0_N: int = 49  # Represents OC_ST_0 routing from IC_ST_4 onto KIO_LN_1
-OC_ST_4_N: int = 50  # Represents OC_ST_4 routing from OC_ST_4 onto KIO_LN_0 or OC_LN_0
-OC_ST_4_S: int = 51  # Represents OC_ST_4 routing from KIO_LN_0 onto IC_ST_0
+
+# Extra nodes to fix BFS problems
+KH_ST_0_B: int = 48
+KH_ST_1_B: int = 49
+KH_ST_2_B: int = 50
+KH_ST_3_B: int = 51
+KH_ST_4_B: int = 52
+KH_ST_5_B: int = 53
+KH_ST_6_B: int = 54
+KH_LN_0_B: int = 55
+KH_LN_1_B: int = 56
+KH_LN_2_B: int = 57
+KH_LN_3_B: int = 58
+KH_LN_4_B: int = 59
+KH_LN_5_B: int = 60
+KH_LN_6_B: int = 61
+KH_LN_7_B: int = 62
+KH_LN_8_B: int = 63
+KIO_LN_0_B: int = 64
+KIO_LN_1_B: int = 65
+OC_ST_0_F: int = 66  # Represents OC_ST_0 routing from OC_LN_5 or KIO_LN_1 onto OC_ST_+
+OC_ST_0_B: int = 67  # Represents OC_ST_0 routing from IC_ST_4 onto KIO_LN_1
+OC_ST_4_F: int = 68  # Represents OC_ST_4 routing from OC_ST_4 onto KIO_LN_0 or OC_LN_0
+OC_ST_4_B: int = 69  # Represents OC_ST_4 routing from KIO_LN_0 onto IC_ST_0
 
 # LABELS
 # Maps integer to String for logging
 to_str = {
-    KH_ST_0: "KH_ST_0",
-    KH_ST_1: "KH_ST_1",
-    KH_ST_2: "KH_ST_2",
-    KH_ST_3: "KH_ST_3",
-    KH_ST_4: "KH_ST_4",
-    KH_ST_5: "KH_ST_5",
-    KH_ST_6: "KH_ST_6",
-    KH_LN_0: "KH_LN_0",
-    KH_LN_1: "KH_LN_1",
-    KH_LN_2: "KH_LN_2",
-    KH_LN_3: "KH_LN_3",
-    KH_LN_4: "KH_LN_4",
-    KH_LN_5: "KH_LN_5",
-    KH_LN_6: "KH_LN_6",
-    KH_LN_7: "KH_LN_7",
-    KH_LN_8: "KH_LN_8",
-    KIO_LN_0: "KIO_LN_0",
-    KIO_LN_1: "KIO_LN_1",
+    KH_ST_0_F: "KH_ST_0",
+    KH_ST_1_F: "KH_ST_1",
+    KH_ST_2_F: "KH_ST_2",
+    KH_ST_3_F: "KH_ST_3",
+    KH_ST_4_F: "KH_ST_4",
+    KH_ST_5_F: "KH_ST_5",
+    KH_ST_6_F: "KH_ST_6",
+    KH_LN_0_F: "KH_LN_0",
+    KH_LN_1_F: "KH_LN_1",
+    KH_LN_2_F: "KH_LN_2",
+    KH_LN_3_F: "KH_LN_3",
+    KH_LN_4_F: "KH_LN_4",
+    KH_LN_5_F: "KH_LN_5",
+    KH_LN_6_F: "KH_LN_6",
+    KH_LN_7_F: "KH_LN_7",
+    KH_LN_8_F: "KH_LN_8",
+    KIO_LN_0_F: "KIO_LN_0",
+    KIO_LN_1_F: "KIO_LN_1",
+    KH_ST_0_B: "KH_ST_0", # Maybe give front and back version other labels for now.
+    KH_ST_1_B: "KH_ST_1",
+    KH_ST_2_B: "KH_ST_2",
+    KH_ST_3_B: "KH_ST_3",
+    KH_ST_4_B: "KH_ST_4",
+    KH_ST_5_B: "KH_ST_5",
+    KH_ST_6_B: "KH_ST_6",
+    KH_LN_0_B: "KH_LN_0",
+    KH_LN_1_B: "KH_LN_1",
+    KH_LN_2_B: "KH_LN_2",
+    KH_LN_3_B: "KH_LN_3",
+    KH_LN_4_B: "KH_LN_4",
+    KH_LN_5_B: "KH_LN_5",
+    KH_LN_6_B: "KH_LN_6",
+    KH_LN_7_B: "KH_LN_7",
+    KH_LN_8_B: "KH_LN_8",
+    KIO_LN_0_B: "KIO_LN_0",
+    KIO_LN_1_B: "KIO_LN_1",
     OC_ST_0: "OC_ST_0",
     OC_ST_1: "OC_ST_1",
     OC_ST_2: "OC_ST_2",
@@ -104,45 +143,45 @@ to_str = {
     OI_LN_0: "OI_LN_0",
     OI_LN_1: "OI_LN_1",
     OI_LN_2: "OI_LN_2",
-    OC_ST_0_S: "OC_ST_0",  # Maybe change for debugging
-    OC_ST_0_N: "OC_ST_0",
-    OC_ST_4_N: "OC_ST_4",
-    OC_ST_4_S: "OC_ST_4",
+    OC_ST_0_F: "OC_ST_0",  # Maybe change for debugging
+    OC_ST_0_B: "OC_ST_0",
+    OC_ST_4_F: "OC_ST_4",
+    OC_ST_4_B: "OC_ST_4",
 }
 
 # EDGES
 # Graph representation as (possible) successor list
 # Maybe store succ as a list and not a dict, since our index is in `range(54)`.
 succ: dict = {
-    KH_ST_0: [KH_LN_8, KIO_LN_0, KH_ST_1, KH_ST_2, KH_ST_3, KH_ST_4, KH_ST_5],
-    KH_ST_1: [KH_ST_0, KH_ST_6],
-    KH_ST_2: [KH_ST_0, KH_ST_6],
-    KH_ST_3: [KH_ST_0, KH_ST_6],
-    KH_ST_4: [KH_ST_0, KH_ST_6],
-    KH_ST_5: [KH_ST_0, KH_ST_6],
-    KH_ST_6: [KH_ST_1, KH_ST_2, KH_ST_3, KH_ST_4, KH_ST_5, KH_LN_0, KIO_LN_1],
-    KH_LN_0: [KH_ST_6, KH_LN_1],
-    KH_LN_1: [KH_LN_0, KH_LN_2],
-    KH_LN_2: [KH_LN_1, KH_LN_3, KH_LN_4],
-    KH_LN_3: [KH_LN_2, KH_LN_5],
-    KH_LN_4: [KH_LN_2, KH_LN_6],
-    KH_LN_5: [KH_LN_3, KH_LN_7],
-    KH_LN_6: [KH_LN_4, KH_LN_7],
-    KH_LN_7: [KH_LN_5, KH_LN_6, KH_LN_8],
-    KH_LN_8: [KH_LN_7, KH_ST_0],
-    KIO_LN_0: [OC_ST_4_S, KH_ST_0],
-    KIO_LN_1: [KH_ST_6, OC_ST_0_S],
+    KH_ST_0_F: [KIO_LN_0_F, KH_ST_1_F, KH_ST_2_F, KH_ST_3_F, KH_ST_4_F, KH_ST_5_F],
+    KH_ST_1_F: [KH_ST_6_F],
+    KH_ST_2_F: [KH_ST_6_F],
+    KH_ST_3_F: [KH_ST_6_F],
+    KH_ST_4_F: [KH_ST_6_F],
+    KH_ST_5_F: [KH_ST_6_F],
+    KH_ST_6_F: [KH_LN_0_F, KIO_LN_1_F],
+    KH_LN_0_F: [KH_LN_1_F],
+    KH_LN_1_F: [KH_LN_2_F],
+    KH_LN_2_F: [KH_LN_3_F, KH_LN_4_F],
+    KH_LN_3_F: [KH_LN_5_F],
+    KH_LN_4_F: [KH_LN_6_F],
+    KH_LN_5_F: [KH_LN_7_F],
+    KH_LN_6_F: [KH_LN_7_F],
+    KH_LN_7_F: [KH_LN_8_F],
+    KH_LN_8_F: [KH_ST_0_F],
+    KIO_LN_0_F: [KH_ST_0_F],
+    KIO_LN_1_F: [OC_ST_0_F],
     OC_ST_0: [],  # ...
-    OC_ST_1: [OC_ST_4_N],
-    OC_ST_2: [OC_ST_4_N],
-    OC_ST_3: [OC_ST_4_N],
+    OC_ST_1: [OC_ST_4_F],
+    OC_ST_2: [OC_ST_4_F],
+    OC_ST_3: [OC_ST_4_F],
     OC_ST_4: [],  # ...
     OC_LN_0: [OC_JCT_0],
     OC_LN_1: [OC_LN_2],
     OC_LN_2: [OC_LN_3],
     OC_LN_3: [OC_LN_4],
     OC_LN_4: [OC_LN_5],
-    OC_LN_5: [OC_ST_0_S],
+    OC_LN_5: [OC_ST_0_F],
     OC_JCT_0: [OI_LN_0, OC_LN_1],
     IC_JCT_0: [IC_LN_5, IO_LN_0],
     IC_LN_0: [IC_LN_1],
@@ -155,21 +194,40 @@ succ: dict = {
     IC_ST_1: [IC_ST_4],
     IC_ST_2: [IC_ST_4],
     IC_ST_3: [IC_ST_4],
-    IC_ST_4: [IC_LN_0, OC_ST_0_N],
+    IC_ST_4: [IC_LN_0, OC_ST_0_B],
     IO_LN_0: [IO_LN_1],
     IO_LN_1: [IO_LN_2],
     IO_LN_2: [OC_JCT_0],
     OI_LN_0: [OI_LN_1],
     OI_LN_1: [OI_LN_2],
     OI_LN_2: [IC_JCT_0],
-    OC_ST_0_S: [OC_ST_1, OC_ST_2, OC_ST_3],  # Extra nodes here
-    OC_ST_0_N: [KIO_LN_1],  # ...
-    OC_ST_4_N: [KIO_LN_0, OC_LN_0],  # ...
-    OC_ST_4_S: [IC_ST_0],  # ...
+    # Extra nodes here
+    KH_ST_0_B: [KH_LN_8_B, KIO_LN_0_B],
+    KH_ST_1_B: [KH_ST_0_B],
+    KH_ST_2_B: [KH_ST_0_B],
+    KH_ST_3_B: [KH_ST_0_B],
+    KH_ST_4_B: [KH_ST_0_B],
+    KH_ST_5_B: [KH_ST_0_B],
+    KH_ST_6_B: [KH_ST_1_B, KH_ST_2_B, KH_ST_3_B, KH_ST_4_B, KH_ST_5_B],
+    KH_LN_0_B: [KH_ST_6_B],
+    KH_LN_1_B: [KH_LN_0_B],
+    KH_LN_2_B: [KH_LN_1_B],
+    KH_LN_3_B: [KH_LN_2_B],
+    KH_LN_4_B: [KH_LN_2_B],
+    KH_LN_5_B: [KH_LN_3_B],
+    KH_LN_6_B: [KH_LN_4_B],
+    KH_LN_7_B: [KH_LN_5_B, KH_LN_6_B],
+    KH_LN_8_B: [KH_LN_7_B],
+    KIO_LN_0_B: [OC_ST_4_B],
+    KIO_LN_1_B: [KH_ST_6_B],
+    OC_ST_0_F: [OC_ST_1, OC_ST_2, OC_ST_3],
+    OC_ST_0_B: [KIO_LN_1_B],  # ...
+    OC_ST_4_F: [KIO_LN_0_F, OC_LN_0],  # ...
+    OC_ST_4_B: [IC_ST_0],  # ...
 }
 
 # Small check.
-assert list(succ.keys()) == list(range(52))
+assert list(succ.keys()) == list(range(70))
 
 
 def bfs_shortest_paths(start: int, dest: int) -> list:
@@ -198,7 +256,7 @@ def bfs_shortest_paths(start: int, dest: int) -> list:
 
     # If the node has already been discovered.
     # Maybe also change to list later.
-    stale = {v: False for v in range(52)}
+    stale = {v: False for v in range(70)}
     stale[start] = True
 
     while q:
@@ -373,7 +431,7 @@ def print_dag(dag: dict) -> None:
 def calculate_all_possible_paths() -> None:
     """
     Goes through all possible `(start, dest)` pairs and runs the main method.
-    Thankfully, super fast. My machine averages to 0.047 seconds total runtime.
+    Thankfully, super fast. My machine averages to 0.047 53 seconds total runtime.
     """
     for start in range(48):
         if start in [OC_ST_0, OC_ST_4]:
@@ -386,13 +444,13 @@ def calculate_all_possible_paths() -> None:
             find_shortest_paths(start, dest)
 
 
-# calculate_all_possible_paths()
+calculate_all_possible_paths()
 
 # Produces a very funny path. But it is legal,
 # even if it is quite mischievous...
 #print_dag(find_shortest_paths(OC_ST_1, IC_ST_1))
 
-# User-interactive test
-start = globals()[input("Start: ")]
-dest = globals()[input("Destination: ")]
-print_dag(find_shortest_paths(start, dest))
+# User-interactive test, very safe I know.
+#start = globals()[input("Start: ")]
+#dest = globals()[input("Destination: ")]
+#print_dag(find_shortest_paths(start, dest))
