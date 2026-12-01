@@ -95,7 +95,7 @@ to_str = {
     KH_LN_8_F: "KH_LN_8",
     KIO_LN_0_F: "KIO_LN_0",
     KIO_LN_1_F: "KIO_LN_1",
-    KH_ST_0_B: "KH_ST_0", # Maybe give front and back version other labels for now.
+    KH_ST_0_B: "KH_ST_0",  # Maybe give front and back version other labels for now.
     KH_ST_1_B: "KH_ST_1",
     KH_ST_2_B: "KH_ST_2",
     KH_ST_3_B: "KH_ST_3",
@@ -431,7 +431,7 @@ def print_dag(dag: dict) -> None:
 def calculate_all_possible_paths() -> None:
     """
     Goes through all possible `(start, dest)` pairs and runs the main method.
-    Thankfully, super fast. My machine averages to 0.047 53 seconds total runtime.
+    Thankfully, super fast. My machine averages to 0.053 seconds total runtime.
     """
     for start in range(48):
         if start in [OC_ST_0, OC_ST_4]:
@@ -441,16 +441,47 @@ def calculate_all_possible_paths() -> None:
             if dest in [OC_ST_0, OC_ST_4]:
                 continue
 
-            find_shortest_paths(start, dest)
+            print(find_shortest_paths(start, dest))
 
 
-calculate_all_possible_paths()
+def calculate_all_user_viable_paths() -> None:
+    for start in [
+        KH_ST_1_F,
+        KH_ST_2_F,
+        KH_ST_3_F,
+        KH_ST_4_F,
+        KH_ST_5_F,
+        IC_ST_1,
+        IC_ST_2,
+        IC_ST_3,
+        OC_ST_1,
+        OC_ST_2,
+        OC_ST_3,
+    ]:
+        for dest in [
+            KH_ST_1_F,
+            KH_ST_2_F,
+            KH_ST_3_F,
+            KH_ST_4_F,
+            KH_ST_5_F,
+            IC_ST_1,
+            IC_ST_2,
+            IC_ST_3,
+            OC_ST_1,
+            OC_ST_2,
+            OC_ST_3,
+        ]:
+            print(find_shortest_paths(start, dest))
+
+
+# calculate_all_possible_paths()
+# calculate_all_user_viable_paths()
 
 # Produces a very funny path. But it is legal,
 # even if it is quite mischievous...
-#print_dag(find_shortest_paths(OC_ST_1, IC_ST_1))
+# print_dag(find_shortest_paths(OC_ST_1, IC_ST_1))
 
 # User-interactive test, very safe I know.
-#start = globals()[input("Start: ")]
-#dest = globals()[input("Destination: ")]
-#print_dag(find_shortest_paths(start, dest))
+start = globals()[input("Start: ")]
+dest = globals()[input("Destination: ")]
+print_dag(find_shortest_paths(start, dest))
