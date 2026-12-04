@@ -1,0 +1,39 @@
+import "RenamedInterface.sctx"
+scchart Test {
+    // -----------interface stuff used to compile-------------
+    input int contacts[48][2][2]
+    output bool points[30]
+
+    // WARNING: This breaks RailSL probably
+    output int trackSpeeds[48]
+
+    // Missing stuff here:
+    output bool signals[48][2][3]  
+
+    output bool closeGate
+    output bool muteBell
+
+    output bool lights[24]
+
+    // ---------upper states----------
+    initial state init {
+        initial state substate is substate()
+    }
+    join to finalState
+
+    final state finalState{
+        entry do `System.out.printf("Join Worked!!!\n");`
+    }
+}
+
+    // ---------lower states----------
+scchart substate {
+    initial state subInit {
+        entry do `System.out.printf("Substate Entered\n");`
+    }
+    go to subFinal
+
+    final state subFinal {
+        entry do `System.out.printf("reached Final\n");`
+    }
+}

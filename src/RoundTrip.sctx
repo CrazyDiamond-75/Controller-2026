@@ -1,115 +1,26 @@
-//import "PathfinderStatic.sctx"
+import "Switches.sctx"
+import "RenamedInterface.sctx"
 /**
 This chart lets a train positioned on KH_ST_5 make an entire round trip clock-wise.
-It uses parts from "Interface.sctx" and "PathfinderStatic.sctx". For now, these are not imported, but
+It uses parts from "Interface.sctx". For now, these are not imported, but
 rather copied into this file. This is because the import feature is not yet implemented in the compiler.
 
 Furthermore, some parts of this file may need to be changed once 
 testing is possible/the compiler has new syntax/i understand more o the syntax.
 In particular, this concerns:
 
-    using arrays as bindings for referenced charts seems to not work as of now, so PathFinderStatic
-    could not be referenced and was rather directly copied into this scchart.
+    importing the interface completely
 
-    importing the interface
-
-    not writing "delayed join" (as no immediate transitions are allowed for LeanSCCarts, the syntax should be different)
+    join
     
     Finding a better way to determine the final track (is checking the last element thesible right now?)
-
-Code parts that are currently commented out are intended to be used once the above issues are resolved.
-
-Additionally, behaviour of the points is currently hard coded. the intended way to handle points should be discussed later.
 */
 
 scchart RoundTrip {
-    /** Interface stuff. TODO: Remove this when interface can be imported */
-    const int KH_ST_0 = 0
-    const int KH_ST_1 = 1
-    const int KH_ST_2 = 2
-    const int KH_ST_3 = 3
-    const int KH_ST_4 = 4
-    const int KH_ST_5 = 5
-    const int KH_ST_6 = 6
 
-    const int KH_LN_0 = 7
-    const int KH_LN_1 = 8
-    const int KH_LN_2 = 9
-    const int KH_LN_3 = 10
-    const int KH_LN_4 = 11
-    const int KH_LN_5 = 12
-    const int KH_LN_6 = 13
-    const int KH_LN_7 = 14
-    const int KH_LN_8 = 15
-
-    const int KIO_LN_0 = 16
-    const int KIO_LN_1 = 17
-
-    const int OC_ST_0 = 18
-    const int OC_ST_1 = 19
-    const int OC_ST_2 = 20
-    const int OC_ST_3 = 21
-    const int OC_ST_4 = 22
-
-    const int OC_LN_0 = 23
-    const int OC_LN_1 = 24
-    const int OC_LN_2 = 25
-    const int OC_LN_3 = 26
-    const int OC_LN_4 = 27
-    const int OC_LN_5 = 28
-
-    const int OC_JCT_0 = 29
-    const int IC_JCT_0 = 30
-
-    const int IC_LN_0 = 31
-    const int IC_LN_1 = 32
-    const int IC_LN_2 = 33
-    const int IC_LN_3 = 34
-    const int IC_LN_4 = 35
-    const int IC_LN_5 = 36
-
-    const int IC_ST_0 = 37
-    const int IC_ST_1 = 38
-    const int IC_ST_2 = 39
-    const int IC_ST_3 = 40
-    const int IC_ST_4 = 41
-
-    const int IO_LN_0 = 42
-    const int IO_LN_1 = 43
-    const int IO_LN_2 = 44
-
-    const int OI_LN_0 = 45
-    const int OI_LN_1 = 46
-    const int OI_LN_2 = 47
-
-    const bool STRAIGHT = false
-    const bool BRANCH = true
-
-    // WARNING: This breaks RailSL probably
-    const int DIR_NONE = 0
-    const int DIR_FORWARD = 1
-    const int DIR_BACKWARD = 2
-    const int DIR_UNKNOWN = 3
-
-    int route[20]
-    int routeCounter = 0
-    int defaultSpeed = 200
-    int finalTrack = 0
-    int resetIndex = 0
-
-    // sets whether a track has signals or not. Potentially nicer to do this using track names so changing
-    // the order of tracks does not break this, but for now this is easier to implement.
-    // for now, the blue tracks between green and yellow are set to false as these potentially behave
-    // incorrectly. SHOULD TEST THIS SOON!!!!
-    const bool hasSignals[48] = {false, true, true, true, true, true,
-                                 false, true, true, true, true, true,
-                                 true, true, true, true, true, true,
-                                 false, true, true, true, false, true,
-                                 true, true, true, true, true, false,
-                                 false, true, true, true, true, true,
-                                 true, false, true, true, true, false,
-                                 false, false, false, false, false, false}
-
+    /**
+    some interface stuff still remains. Constants are now imported.
+    */
     input int contacts[48][2][2]
     output bool points[30]
 
@@ -124,47 +35,67 @@ scchart RoundTrip {
 
     output bool lights[24]
 
+    int route[20]
+    int routeCounter = 0
+    int defaultSpeed = 200
+    int finalTrack = 0
+    int resetIndex = 0
+
+    bool isDone
+
+    // sets whether a track has signals or not. Potentially nicer to do this using track names so changing
+    // the order of tracks does not break this, but for now this is easier to implement.
+    // for now, the blue tracks between green and yellow are set to false as these potentially behave
+    // incorrectly. SHOULD TEST THIS SOON!!!!
+    const bool hasSignals[48] = {false, true, true, true, true, true,
+                                 false, true, true, true, true, true,
+                                 true, true, true, true, true, true,
+                                 false, true, true, true, false, true,
+                                 true, true, true, true, true, false,
+                                 false, true, true, true, true, true,
+                                 true, false, true, true, true, false,
+                                 false, false, false, false, false, false}
+
 
     /**Sets the route until importing PathFinding works. Same for switches.
        Furthermore, the speed of the first Track is set. leads to setSpeeds instead 
        of onTrack so this works if the train starts on/past a signal (like in the simulation)*/
-    initial state Init /* {
-        initial state PathFinding is PathFinderStatic (train to train, route to route)
-    }
-    delayed do trackSpeeds[route[routeCounter]] = defaultSpeed;
-               points[14] = BRANCH;
-               points[0] = STRAIGHT;
-               points[1] = STRAIGHT;
-               points[5] = STRAIGHT;
-               points[6] = STRAIGHT;
-               points[7] = STRAIGHT;
-               points[8] = BRANCH;
-               points[9] = STRAIGHT;
-               points[15] = STRAIGHT
-               join to onTrack */
-      do `route = new int[]{KH_ST_5, KH_ST_6, KH_LN_0, KH_LN_1, KH_LN_2, KH_LN_3, KH_LN_5, KH_LN_7, KH_LN_8, KH_ST_0, KH_ST_5}`;
-                  trackSpeeds[route[routeCounter]] = defaultSpeed;
-                  points[14] = BRANCH;
-                  points[0] = STRAIGHT;
-                  points[1] = STRAIGHT;
-                  points[5] = STRAIGHT;
-                  points[6] = STRAIGHT;
-                  points[7] = STRAIGHT;
-                  points[8] = BRANCH;
-                  points[9] = STRAIGHT;
-                  points[15] = STRAIGHT
-      go to setSpeeds
+    initial state Init
+      do `route = new int[]{scchart(RI).KH_ST_5, 
+                            scchart(RI).KH_ST_6, 
+                            scchart(RI).KH_LN_0, 
+                            scchart(RI).KH_LN_1, 
+                            scchart(RI).KH_LN_2, 
+                            scchart(RI).KH_LN_3, 
+                            scchart(RI).KH_LN_5, 
+                            scchart(RI).KH_LN_7, 
+                            scchart(RI).KH_LN_8, 
+                            scchart(RI).KH_ST_0, 
+                            scchart(RI).KH_ST_5}`;
+                  trackSpeeds[route[routeCounter]] = defaultSpeed
+      go to setSuper
 
     /**Checks, when the first magnet reaches the end of the current Track*/
     state onTrack
-
       if (contacts[route[routeCounter]][1][1] == 1)
+      go to setSuper
+
+    /**
+    Handles switches using "Switches.sctx".
+    */
+    state setSuper{
+      initial state setSwitches is Switches(route[routeCounter] to startingTrack, 
+                                            route[routeCounter + 1] to endingTrack,
+                                            points to points,
+                                            isDone to isDone)
+    }
+      if isDone
       go to setSpeeds
    
    /**Sets Speeds for the upcoming Tracks*/
     state setSpeeds{
       entry do routeCounter++; 
-               trackSpeeds[route[routeCounter]] = defaultSpeed 
+               trackSpeeds[route[routeCounter]] = defaultSpeed
     }
       if route[routeCounter] == route[finalTrack]
       go to endOfTrip

@@ -1,0 +1,328 @@
+import "RenamedInterface.sctx"
+
+/**
+Handles the switches.
+INPUTS: The tracks to drive on before and after the point.
+OUTPUTS: The points list to control the Switches directly and an isDone flag, as join does not work right now.
+
+In order to keep this file comparatively small, a set of 10 tracks has been
+chosen that is adjacent to all switches. This chart first finds out, which input
+is one of those tracks. Then, by first checing that input and afterwards the other, 
+it finds out which switches need to be set to which positions and manages them. 
+*/
+scchart Switches{
+    
+    input int startingTrack
+    input int endingTrack
+
+    int firstTrack
+    int secondTrack
+
+    output bool points[30]
+    output bool isDone
+
+    initial state init{
+      entry do isDone = false
+    }
+    if (startingTrack == scchart(RI).KH_ST_0) ||
+       (startingTrack == scchart(RI).KH_ST_6) ||
+       (startingTrack == scchart(RI).OC_ST_0) ||
+       (startingTrack == scchart(RI).OC_ST_4) ||
+       (startingTrack == scchart(RI).IC_ST_0) ||
+       (startingTrack == scchart(RI).IC_ST_4) ||
+       (startingTrack == scchart(RI).OC_JCT_0) ||
+       (startingTrack == scchart(RI).IC_JCT_0) ||
+       (startingTrack == scchart(RI).KH_LN_2) ||
+       (startingTrack == scchart(RI).KH_LN_7)
+    do firstTrack = startingTrack;
+       secondTrack = endingTrack
+    go to findFirstTrack
+    do firstTrack = endingTrack;
+       secondTrack = startingTrack
+    go to findFirstTrack
+
+    state findFirstTrack
+        if firstTrack == scchart(RI).KH_ST_0
+        go to KHST0
+
+        if firstTrack == scchart(RI).KH_ST_6
+        go to KHST6
+
+        if firstTrack == scchart(RI).OC_ST_0
+        go to OCST0
+
+        if firstTrack == scchart(RI).OC_ST_4
+        go to OCST4
+
+        if firstTrack == scchart(RI).IC_ST_0
+        go to ICST0
+
+        if firstTrack == scchart(RI).IC_ST_4
+        go to ICST4
+
+        if firstTrack == scchart(RI).OC_JCT_0
+        go to OCJCT0
+
+        if firstTrack == scchart(RI).IC_JCT_0
+        go to ICJCT0
+
+        if firstTrack == scchart(RI).KH_LN_2
+        go to KHLN2
+
+        if firstTrack == scchart(RI).KH_LN_7
+        go to KHLN7
+
+        go to Final
+
+    state KHST0
+        if secondTrack == scchart(RI).KH_ST_1
+        do points[1] = scchart(RI).BRANCH;
+           points[2] = scchart(RI).STRAIGHT;
+           points[3] = scchart(RI).STRAIGHT;
+           points[4] = scchart(RI).STRAIGHT
+        go to Final
+
+        if secondTrack == scchart(RI).KH_ST_2
+        do points[1] = scchart(RI).BRANCH;
+           points[2] = scchart(RI).STRAIGHT;
+           points[3] = scchart(RI).STRAIGHT;
+           points[4] = scchart(RI).BRANCH
+        go to Final
+
+        if secondTrack == scchart(RI).KH_ST_3
+        do points[1] = scchart(RI).BRANCH;
+           points[2] = scchart(RI).STRAIGHT;
+           points[3] = scchart(RI).BRANCH
+        go to Final
+
+        if secondTrack == scchart(RI).KH_ST_4
+        do points[1] = scchart(RI).BRANCH;
+           points[2] = scchart(RI).BRANCH
+        go to Final
+
+        if secondTrack == scchart(RI).KH_ST_5
+        do points[1] = scchart(RI).STRAIGHT
+        go to Final
+
+        if secondTrack == scchart(RI).KH_LN_8
+        do points[0] = scchart(RI).STRAIGHT
+        go to Final
+
+        if secondTrack == scchart(RI).KIO_LN_0
+        do points[0] = scchart(RI).BRANCH
+        go to Final
+        go to Final
+
+    state KHST6
+        if secondTrack == scchart(RI).KH_ST_1
+        do points[8] = scchart(RI).STRAIGHT
+        go to Final
+
+        if secondTrack == scchart(RI).KH_ST_2
+        do points[7] = scchart(RI).BRANCH;
+           points[8] = scchart(RI).BRANCH
+        go to Final
+
+        if secondTrack == scchart(RI).KH_ST_3
+        do points[6] = scchart(RI).BRANCH;
+           points[7] = scchart(RI).STRAIGHT;
+           points[8] = scchart(RI).BRANCH
+        go to Final
+
+        if secondTrack == scchart(RI).KH_ST_4
+        do points[5] = scchart(RI).BRANCH;
+           points[6] = scchart(RI).STRAIGHT;
+           points[7] = scchart(RI).STRAIGHT;
+           points[8] = scchart(RI).BRANCH
+        go to Final
+
+        if secondTrack == scchart(RI).KH_ST_5
+        do points[5] = scchart(RI).STRAIGHT;
+           points[6] = scchart(RI).STRAIGHT;
+           points[7] = scchart(RI).STRAIGHT;
+           points[8] = scchart(RI).BRANCH
+        go to Final
+
+        if secondTrack == scchart(RI).KH_LN_0
+        do points[9] = scchart(RI).STRAIGHT
+        go to Final
+
+        if secondTrack == scchart(RI).KIO_LN_1
+        do points[9] = scchart(RI).BRANCH
+        go to Final
+        go to Final
+
+    state OCST0
+        if secondTrack == scchart(RI).OC_ST_1
+        do points[25] = scchart(RI).BRANCH;
+           points[26] = scchart(RI).STRAIGHT
+        go to Final
+
+        if secondTrack == scchart(RI).OC_ST_2
+        do points[25] = scchart(RI).BRANCH;
+           points[26] = scchart(RI).BRANCH
+        go to Final
+
+        if secondTrack == scchart(RI).OC_ST_3
+        do points[25] = scchart(RI).STRAIGHT
+        go to Final
+
+        if secondTrack == scchart(RI).OC_LN_5
+        do points[27] = scchart(RI).STRAIGHT;
+           points[28] = scchart(RI).STRAIGHT
+        go to Final
+
+        if secondTrack == scchart(RI).KIO_LN_1
+        do points[27] = scchart(RI).STRAIGHT;
+           points[28] = scchart(RI).BRANCH
+        go to Final
+        go to Final
+
+    state OCST4
+        if secondTrack == scchart(RI).OC_ST_1
+        do points[21] = scchart(RI).BRANCH;
+           points[22] = scchart(RI).STRAIGHT
+        go to Final
+
+        if secondTrack == scchart(RI).OC_ST_2
+        do points[21] = scchart(RI).BRANCH;
+           points[22] = scchart(RI).BRANCH
+        go to Final
+
+        if secondTrack == scchart(RI).OC_ST_3
+        do points[21] = scchart(RI).STRAIGHT
+        go to Final
+
+        if secondTrack == scchart(RI).OC_LN_5
+        do points[16] = scchart(RI).STRAIGHT;
+           points[17] = scchart(RI).STRAIGHT
+        go to Final
+
+        if secondTrack == scchart(RI).KIO_LN_1
+        do points[16] = scchart(RI).BRANCH;
+           points[17] = scchart(RI).STRAIGHT
+        go to Final
+        go to Final
+
+    state ICST0
+        if secondTrack == scchart(RI).IC_ST_3
+        do points[19] = scchart(RI).STRAIGHT;
+           points[20] = scchart(RI).BRANCH
+        go to Final
+
+        if secondTrack == scchart(RI).IC_ST_2
+        do points[19] = scchart(RI).BRANCH;
+           points[20] = scchart(RI).BRANCH
+        go to Final
+
+        if secondTrack == scchart(RI).IC_ST_1
+        do points[20] = scchart(RI).STRAIGHT
+        go to Final
+
+        if secondTrack == scchart(RI).IC_LN_5
+        do points[18] = scchart(RI).STRAIGHT
+        go to Final
+
+        if secondTrack == scchart(RI).OC_LN_0
+        do points[16] = scchart(RI).BRANCH;
+           points[17] = scchart(RI).BRANCH
+        go to Final
+
+        if secondTrack == scchart(RI).KIO_LN_0
+        do points[16] = scchart(RI).BRANCH;
+           points[17] = scchart(RI).BRANCH;
+           points[18] = scchart(RI).BRANCH
+        go to Final
+        go to Final
+
+    state ICST4
+        if secondTrack == scchart(RI).IC_ST_3
+        do points[23] = scchart(RI).STRAIGHT;
+           points[24] = scchart(RI).BRANCH
+        go to Final
+
+        if secondTrack == scchart(RI).IC_ST_2
+        do points[23] = scchart(RI).BRANCH;
+           points[24] = scchart(RI).BRANCH
+        go to Final
+
+        if secondTrack == scchart(RI).IC_ST_1
+        do points[24] = scchart(RI).STRAIGHT
+        go to Final
+
+        if secondTrack == scchart(RI).IC_LN_0
+        do points[29] = scchart(RI).STRAIGHT
+        go to Final
+
+        if secondTrack == scchart(RI).OC_LN_5
+        do points[27] = scchart(RI).BRANCH;
+           points[29] = scchart(RI).BRANCH
+        go to Final
+
+        if secondTrack == scchart(RI).KIO_LN_1
+        do points[27] = scchart(RI).BRANCH;
+           points[28] = scchart(RI).BRANCH;
+           points[29] = scchart(RI).BRANCH
+        go to Final
+        go to Final
+
+    state OCJCT0
+        if secondTrack == scchart(RI).IO_LN_2
+        do points[10] = scchart(RI).BRANCH
+        go to Final
+
+        if secondTrack == scchart(RI).OC_LN_0
+        do points[10] = scchart(RI).STRAIGHT
+        go to Final
+
+        if secondTrack == scchart(RI).OC_LN_1
+        do points[12] = scchart(RI).STRAIGHT
+        go to Final
+
+        if secondTrack == scchart(RI).OI_LN_0
+        do points[12] = scchart(RI).BRANCH
+        go to Final
+        go to Final
+
+    state ICJCT0
+        if secondTrack == scchart(RI).IO_LN_0
+        do points[11] = scchart(RI).BRANCH
+        go to Final
+
+        if secondTrack == scchart(RI).IC_LN_5
+        do points[11] = scchart(RI).STRAIGHT
+        go to Final
+
+        if secondTrack == scchart(RI).IC_LN_4
+        do points[13] = scchart(RI).STRAIGHT
+        go to Final
+
+        if secondTrack == scchart(RI).OI_LN_2
+        do points[13] = scchart(RI).BRANCH
+        go to Final
+        go to Final
+
+    state KHLN2
+        if secondTrack == scchart(RI).KH_LN_3
+        do points[15] = scchart(RI).STRAIGHT
+        go to Final
+
+        if secondTrack == scchart(RI).KH_LN_4
+        do points[15] = scchart(RI).BRANCH
+        go to Final
+        go to Final
+
+    state KHLN7
+        if secondTrack == scchart(RI).KH_LN_6
+        do points[14] = scchart(RI).STRAIGHT
+        go to Final
+
+        if secondTrack == scchart(RI).KH_LN_5
+        do points[14] = scchart(RI).BRANCH
+        go to Final
+        go to Final
+
+    final state Final
+    do isDone = true
+    go to Final
+}
