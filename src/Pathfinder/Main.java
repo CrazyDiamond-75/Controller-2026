@@ -1,5 +1,8 @@
+package Pathfinder;
 
 import java.util.*;
+
+import Pathfinder.Pathfinder.Segment;
 
 public class Main {
     public static void main(String[] args) {
@@ -13,9 +16,9 @@ public class Main {
         // User-interactive test, very safe I know.        
         Scanner scanner = new Scanner(System.in);
         System.out.print("Start: ");
-        int start = Integer.parseInt(scanner.nextLine().trim());
+        Segment start = Segment.valueOf(scanner.nextLine().trim());
         System.out.print("Destination: ");
-        int dest = Integer.parseInt(scanner.nextLine().trim());
+        Segment dest = Segment.valueOf(scanner.nextLine().trim());
         scanner.close();
 
         Pathfinder.printDag(Pathfinder.findShortestPaths(start, dest));
