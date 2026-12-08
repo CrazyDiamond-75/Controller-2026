@@ -18,27 +18,27 @@ public class Pathfinder {
     public enum Segment {
         // Forward direction nodes
         KH_ST_0_F,
-        KH_ST_1_F,
-        KH_ST_2_F,
-        KH_ST_3_F,
-        KH_ST_4_F,
-        KH_ST_5_F,
+        // KH_ST_1_F,
+        // KH_ST_2_F,
+        // KH_ST_3_F,
+        // KH_ST_4_F,
+        // KH_ST_5_F,
         KH_ST_6_F,
         KH_LN_0_F,
         KH_LN_1_F,
         KH_LN_2_F,
-        KH_LN_3_F,
-        KH_LN_4_F,
-        KH_LN_5_F,
-        KH_LN_6_F,
+        // KH_LN_3_F,
+        // KH_LN_4_F,
+        // KH_LN_5_F,
+        // KH_LN_6_F,
         KH_LN_7_F,
         KH_LN_8_F,
         KIO_LN_0_F,
         KIO_LN_1_F,
         OC_ST_0,
-        OC_ST_1,
-        OC_ST_2,
-        OC_ST_3,
+        // OC_ST_1,
+        // OC_ST_2,
+        // OC_ST_3,
         OC_ST_4,
         OC_LN_0,
         OC_LN_1,
@@ -55,9 +55,9 @@ public class Pathfinder {
         IC_LN_4,
         IC_LN_5,
         IC_ST_0,
-        IC_ST_1,
-        IC_ST_2,
-        IC_ST_3,
+        // IC_ST_1,
+        // IC_ST_2,
+        // IC_ST_3,
         IC_ST_4,
         IO_LN_0,
         IO_LN_1,
@@ -69,19 +69,19 @@ public class Pathfinder {
         OC_ST_4_F,
         // Backwards nodes
         KH_ST_0_B,
-        KH_ST_1_B,
-        KH_ST_2_B,
-        KH_ST_3_B,
-        KH_ST_4_B,
-        KH_ST_5_B,
+        // KH_ST_1_B,
+        // KH_ST_2_B,
+        // KH_ST_3_B,
+        // KH_ST_4_B,
+        // KH_ST_5_B,
         KH_ST_6_B,
         KH_LN_0_B,
         KH_LN_1_B,
         KH_LN_2_B,
-        KH_LN_3_B,
-        KH_LN_4_B,
-        KH_LN_5_B,
-        KH_LN_6_B,
+        // KH_LN_3_B,
+        // KH_LN_4_B,
+        // KH_LN_5_B,
+        // KH_LN_6_B,
         KH_LN_7_B,
         KH_LN_8_B,
         KIO_LN_0_B,
@@ -96,11 +96,11 @@ public class Pathfinder {
         IC_ST,
         OC_ST;
 
+        // Represents Segments which the user should be able to access.
         private static final Set<Segment> USABLE = Collections
                 .unmodifiableSet(EnumSet.of(KH_ST_F, KH_ST_B, IC_ST, OC_ST));
     }
 
-    // TODO: Maybe remove the null nodes from the graph entirely!
     private static final Map<Segment, Segment[]> succ = new EnumMap<Segment, Segment[]>(Map.ofEntries(
             Map.entry(Segment.KH_ST_0_F, new Segment[] { Segment.KH_ST_F }),
             // Map.entry(Segment.KH_ST_1_F, null),
@@ -108,10 +108,8 @@ public class Pathfinder {
             // Map.entry(Segment.KH_ST_3_F, null),
             // Map.entry(Segment.KH_ST_4_F, null),
             // Map.entry(Segment.KH_ST_5_F, null),
-            Map.entry(Segment.KH_ST_6_F, new Segment[] { Segment.KH_LN_0_F, Segment.KIO_LN_1_F }), // NOTE: HERE NOT
-                                                                                                   // USING A DAG
-            // WOULD FAIL, AS THERE ARE
-            // NON-TRIVIAL BRANCHES
+            // NOTE: HERE NOT USING A DAG WOULD FAIL, AS THERE ARE NON-TRIVIAL BRANCHES
+            Map.entry(Segment.KH_ST_6_F, new Segment[] { Segment.KH_LN_0_F, Segment.KIO_LN_1_F }),
             Map.entry(Segment.KH_LN_0_F, new Segment[] { Segment.KH_LN_1_F }),
             Map.entry(Segment.KH_LN_1_F, new Segment[] { Segment.KH_LN_2_F }),
             Map.entry(Segment.KH_LN_2_F, new Segment[] { Segment.KH_LN_F }),
@@ -199,10 +197,15 @@ public class Pathfinder {
         while (!queue.isEmpty()) {
             EnumSet<Segment> nextQueue = EnumSet.noneOf(Segment.class);
             for (Segment current : queue) {
-                if (current == dest && ignore)
-                    ignore = false;
-                else if (current == dest && !ignore)
+                if (current == dest)
                     shouldReturn = true;
+
+                // If we want to ignore the match, which is the case when start == dest,
+                // don't return, but do the next time.
+                if (ignore && shouldReturn) {
+                    shouldReturn = false;
+                    ignore = false;
+                }
 
                 for (Segment nxt : succ.get(current)) {
                     if (stale.contains(nxt))
