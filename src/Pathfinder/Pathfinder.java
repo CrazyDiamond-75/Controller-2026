@@ -5,16 +5,16 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Deque;
 import java.util.EnumMap;
+import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.TreeSet;
-import java.util.EnumSet;
 
 public class Pathfinder {
 
+    // Currently contains 52 nodes, which makes EnumSet use very fast RegularEnumSets.
     public enum Segment {
         // Forward direction nodes
         KH_ST_0_F,
@@ -101,129 +101,127 @@ public class Pathfinder {
                 .unmodifiableSet(EnumSet.of(KH_ST_F, KH_ST_B, IC_ST, OC_ST));
     }
 
-    private static final Map<Segment, Segment[]> succ = new EnumMap<Segment, Segment[]>(Map.ofEntries(
-            Map.entry(Segment.KH_ST_0_F, new Segment[] { Segment.KH_ST_F }),
+    private static final Map<Segment, Segment[]> succ = new EnumMap<>(Map.ofEntries(
+            Map.entry(Segment.KH_ST_0_F, new Segment[]{Segment.KH_ST_F}),
             // Map.entry(Segment.KH_ST_1_F, null),
             // Map.entry(Segment.KH_ST_2_F, null),
             // Map.entry(Segment.KH_ST_3_F, null),
             // Map.entry(Segment.KH_ST_4_F, null),
             // Map.entry(Segment.KH_ST_5_F, null),
             // NOTE: HERE NOT USING A DAG WOULD FAIL, AS THERE ARE NON-TRIVIAL BRANCHES
-            Map.entry(Segment.KH_ST_6_F, new Segment[] { Segment.KH_LN_0_F, Segment.KIO_LN_1_F }),
-            Map.entry(Segment.KH_LN_0_F, new Segment[] { Segment.KH_LN_1_F }),
-            Map.entry(Segment.KH_LN_1_F, new Segment[] { Segment.KH_LN_2_F }),
-            Map.entry(Segment.KH_LN_2_F, new Segment[] { Segment.KH_LN_F }),
+            Map.entry(Segment.KH_ST_6_F, new Segment[]{Segment.KH_LN_0_F, Segment.KIO_LN_1_F}),
+            Map.entry(Segment.KH_LN_0_F, new Segment[]{Segment.KH_LN_1_F}),
+            Map.entry(Segment.KH_LN_1_F, new Segment[]{Segment.KH_LN_2_F}),
+            Map.entry(Segment.KH_LN_2_F, new Segment[]{Segment.KH_LN_F}),
             // Map.entry(Segment.KH_LN_3_F, null),
             // Map.entry(Segment.KH_LN_4_F, null),
             // Map.entry(Segment.KH_LN_5_F, null),
             // Map.entry(Segment.KH_LN_6_F, null),
-            Map.entry(Segment.KH_LN_7_F, new Segment[] { Segment.KH_LN_8_F }),
-            Map.entry(Segment.KH_LN_8_F, new Segment[] { Segment.KH_ST_0_F }),
-            Map.entry(Segment.KIO_LN_0_F, new Segment[] { Segment.KH_ST_0_F }),
-            Map.entry(Segment.KIO_LN_1_F, new Segment[] { Segment.OC_ST_0_F }),
+            Map.entry(Segment.KH_LN_7_F, new Segment[]{Segment.KH_LN_8_F}),
+            Map.entry(Segment.KH_LN_8_F, new Segment[]{Segment.KH_ST_0_F}),
+            Map.entry(Segment.KIO_LN_0_F, new Segment[]{Segment.KH_ST_0_F}),
+            Map.entry(Segment.KIO_LN_1_F, new Segment[]{Segment.OC_ST_0_F}),
             // Map.entry(Segment.OC_ST_0, null),
             // Map.entry(Segment.OC_ST_1, null),
             // Map.entry(Segment.OC_ST_2, null),
             // Map.entry(Segment.OC_ST_3, null),
             // Map.entry(Segment.OC_ST_4, null),
-            Map.entry(Segment.OC_LN_0, new Segment[] { Segment.OC_JCT_0 }),
-            Map.entry(Segment.OC_LN_1, new Segment[] { Segment.OC_LN_2 }),
-            Map.entry(Segment.OC_LN_2, new Segment[] { Segment.OC_LN_3 }),
-            Map.entry(Segment.OC_LN_3, new Segment[] { Segment.OC_LN_4 }),
-            Map.entry(Segment.OC_LN_4, new Segment[] { Segment.OC_LN_5 }),
-            Map.entry(Segment.OC_LN_5, new Segment[] { Segment.OC_ST_0_F }),
-            Map.entry(Segment.OC_JCT_0, new Segment[] { Segment.OI_LN_0, Segment.OC_LN_1 }),
-            Map.entry(Segment.IC_JCT_0, new Segment[] { Segment.IC_LN_5, Segment.IO_LN_0 }),
-            Map.entry(Segment.IC_LN_0, new Segment[] { Segment.IC_LN_1 }),
-            Map.entry(Segment.IC_LN_1, new Segment[] { Segment.IC_LN_2 }),
-            Map.entry(Segment.IC_LN_2, new Segment[] { Segment.IC_LN_3 }),
-            Map.entry(Segment.IC_LN_3, new Segment[] { Segment.IC_LN_4 }),
-            Map.entry(Segment.IC_LN_4, new Segment[] { Segment.IC_JCT_0 }),
-            Map.entry(Segment.IC_LN_5, new Segment[] { Segment.IC_ST_0 }),
-            Map.entry(Segment.IC_ST_0, new Segment[] { Segment.IC_ST }),
+            Map.entry(Segment.OC_LN_0, new Segment[]{Segment.OC_JCT_0}),
+            Map.entry(Segment.OC_LN_1, new Segment[]{Segment.OC_LN_2}),
+            Map.entry(Segment.OC_LN_2, new Segment[]{Segment.OC_LN_3}),
+            Map.entry(Segment.OC_LN_3, new Segment[]{Segment.OC_LN_4}),
+            Map.entry(Segment.OC_LN_4, new Segment[]{Segment.OC_LN_5}),
+            Map.entry(Segment.OC_LN_5, new Segment[]{Segment.OC_ST_0_F}),
+            Map.entry(Segment.OC_JCT_0, new Segment[]{Segment.OI_LN_0, Segment.OC_LN_1}),
+            Map.entry(Segment.IC_JCT_0, new Segment[]{Segment.IC_LN_5, Segment.IO_LN_0}),
+            Map.entry(Segment.IC_LN_0, new Segment[]{Segment.IC_LN_1}),
+            Map.entry(Segment.IC_LN_1, new Segment[]{Segment.IC_LN_2}),
+            Map.entry(Segment.IC_LN_2, new Segment[]{Segment.IC_LN_3}),
+            Map.entry(Segment.IC_LN_3, new Segment[]{Segment.IC_LN_4}),
+            Map.entry(Segment.IC_LN_4, new Segment[]{Segment.IC_JCT_0}),
+            Map.entry(Segment.IC_LN_5, new Segment[]{Segment.IC_ST_0}),
+            Map.entry(Segment.IC_ST_0, new Segment[]{Segment.IC_ST}),
             // Map.entry(Segment.IC_ST_1, null),
             // Map.entry(Segment.IC_ST_2, null),
             // Map.entry(Segment.IC_ST_3, null),
-            Map.entry(Segment.IC_ST_4, new Segment[] { Segment.IC_LN_0, Segment.OC_ST_0_B }),
-            Map.entry(Segment.IO_LN_0, new Segment[] { Segment.IO_LN_1 }),
-            Map.entry(Segment.IO_LN_1, new Segment[] { Segment.IO_LN_2 }),
-            Map.entry(Segment.IO_LN_2, new Segment[] { Segment.OC_JCT_0 }),
-            Map.entry(Segment.OI_LN_0, new Segment[] { Segment.OI_LN_1 }),
-            Map.entry(Segment.OI_LN_1, new Segment[] { Segment.OI_LN_2 }),
-            Map.entry(Segment.OI_LN_2, new Segment[] { Segment.IC_JCT_0 }),
-            Map.entry(Segment.KH_ST_0_B, new Segment[] { Segment.KH_LN_8_B, Segment.KIO_LN_0_B }),
+            Map.entry(Segment.IC_ST_4, new Segment[]{Segment.IC_LN_0, Segment.OC_ST_0_B}),
+            Map.entry(Segment.IO_LN_0, new Segment[]{Segment.IO_LN_1}),
+            Map.entry(Segment.IO_LN_1, new Segment[]{Segment.IO_LN_2}),
+            Map.entry(Segment.IO_LN_2, new Segment[]{Segment.OC_JCT_0}),
+            Map.entry(Segment.OI_LN_0, new Segment[]{Segment.OI_LN_1}),
+            Map.entry(Segment.OI_LN_1, new Segment[]{Segment.OI_LN_2}),
+            Map.entry(Segment.OI_LN_2, new Segment[]{Segment.IC_JCT_0}),
+            Map.entry(Segment.KH_ST_0_B, new Segment[]{Segment.KH_LN_8_B, Segment.KIO_LN_0_B}),
             // Map.entry(Segment.KH_ST_1_B, null),
             // Map.entry(Segment.KH_ST_2_B, null),
             // Map.entry(Segment.KH_ST_3_B, null),
             // Map.entry(Segment.KH_ST_4_B, null),
             // Map.entry(Segment.KH_ST_5_B, null),
-            Map.entry(Segment.KH_ST_6_B, new Segment[] { Segment.KH_ST_B }),
-            Map.entry(Segment.KH_LN_0_B, new Segment[] { Segment.KH_ST_6_B }),
-            Map.entry(Segment.KH_LN_1_B, new Segment[] { Segment.KH_LN_0_B }),
-            Map.entry(Segment.KH_LN_2_B, new Segment[] { Segment.KH_LN_1_B }),
+            Map.entry(Segment.KH_ST_6_B, new Segment[]{Segment.KH_ST_B}),
+            Map.entry(Segment.KH_LN_0_B, new Segment[]{Segment.KH_ST_6_B}),
+            Map.entry(Segment.KH_LN_1_B, new Segment[]{Segment.KH_LN_0_B}),
+            Map.entry(Segment.KH_LN_2_B, new Segment[]{Segment.KH_LN_1_B}),
             // Map.entry(Segment.KH_LN_3_B, null),
             // Map.entry(Segment.KH_LN_4_B, null),
             // Map.entry(Segment.KH_LN_5_B, null),
             // Map.entry(Segment.KH_LN_6_B, null),
-            Map.entry(Segment.KH_LN_7_B, new Segment[] { Segment.KH_LN_B }),
-            Map.entry(Segment.KH_LN_8_B, new Segment[] { Segment.KH_LN_7_B }),
-            Map.entry(Segment.KIO_LN_0_B, new Segment[] { Segment.OC_ST_4_B }),
-            Map.entry(Segment.KIO_LN_1_B, new Segment[] { Segment.KH_ST_6_B }),
-            Map.entry(Segment.OC_ST_0_F, new Segment[] { Segment.OC_ST }),
-            Map.entry(Segment.OC_ST_0_B, new Segment[] { Segment.KIO_LN_1_B }),
-            Map.entry(Segment.OC_ST_4_F, new Segment[] { Segment.KIO_LN_0_F, Segment.OC_LN_0 }),
-            Map.entry(Segment.OC_ST_4_B, new Segment[] { Segment.IC_ST_0 }),
-            Map.entry(Segment.KH_ST_F, new Segment[] { Segment.KH_ST_6_F }),
-            Map.entry(Segment.KH_ST_B, new Segment[] { Segment.KH_ST_0_B }),
-            Map.entry(Segment.KH_LN_F, new Segment[] { Segment.KH_LN_7_F }),
-            Map.entry(Segment.KH_LN_B, new Segment[] { Segment.KH_LN_2_B }),
-            Map.entry(Segment.IC_ST, new Segment[] { Segment.IC_ST_4 }),
-            Map.entry(Segment.OC_ST, new Segment[] { Segment.OC_ST_4_F })));
+            Map.entry(Segment.KH_LN_7_B, new Segment[]{Segment.KH_LN_B}),
+            Map.entry(Segment.KH_LN_8_B, new Segment[]{Segment.KH_LN_7_B}),
+            Map.entry(Segment.KIO_LN_0_B, new Segment[]{Segment.OC_ST_4_B}),
+            Map.entry(Segment.KIO_LN_1_B, new Segment[]{Segment.KH_ST_6_B}),
+            Map.entry(Segment.OC_ST_0_F, new Segment[]{Segment.OC_ST}),
+            Map.entry(Segment.OC_ST_0_B, new Segment[]{Segment.KIO_LN_1_B}),
+            Map.entry(Segment.OC_ST_4_F, new Segment[]{Segment.KIO_LN_0_F, Segment.OC_LN_0}),
+            Map.entry(Segment.OC_ST_4_B, new Segment[]{Segment.IC_ST_0}),
+            Map.entry(Segment.KH_ST_F, new Segment[]{Segment.KH_ST_6_F}),
+            Map.entry(Segment.KH_ST_B, new Segment[]{Segment.KH_ST_0_B}),
+            Map.entry(Segment.KH_LN_F, new Segment[]{Segment.KH_LN_7_F}),
+            Map.entry(Segment.KH_LN_B, new Segment[]{Segment.KH_LN_2_B}),
+            Map.entry(Segment.IC_ST, new Segment[]{Segment.IC_ST_4}),
+            Map.entry(Segment.OC_ST, new Segment[]{Segment.OC_ST_4_F})
+    )
+    );
 
     private static Map<Segment, List<Segment>> bfsShortestPaths(Segment start, Segment dest) {
-        if (!(Segment.USABLE.containsAll(EnumSet.of(start, dest))))
+        if (!(Segment.USABLE.containsAll(EnumSet.of(start, dest)))) {
             throw new IllegalArgumentException("Invalid start or destination.");
+        }
 
+        // Stores the DAG later, iteratively built.
         Map<Segment, List<Segment>> bestPrev = new LinkedHashMap<>();
-        boolean ignore = start == dest;
 
-        EnumSet<Segment> queue = EnumSet.noneOf(Segment.class);
-        queue.add(start);
-        boolean shouldReturn = false;
-        EnumSet<Segment> stale = EnumSet.noneOf(Segment.class);
-        if (start != dest)
-            stale.add(start);
+        // Stores to be processed nodes.
+        EnumSet<Segment> queue = EnumSet.of(start);
+        // Counts the current depth
+        int depth = 0;
+        // Stores if the node was already discovered by the search.
+        EnumSet<Segment> visited = EnumSet.of(start);
 
         while (!queue.isEmpty()) {
             EnumSet<Segment> nextQueue = EnumSet.noneOf(Segment.class);
             for (Segment current : queue) {
-                if (current == dest)
-                    shouldReturn = true;
-
-                // If we want to ignore the match, which is the case when start == dest,
-                // don't return, but do the next time.
-                if (ignore && shouldReturn) {
-                    shouldReturn = false;
-                    ignore = false;
-                }
-
                 for (Segment nxt : succ.get(current)) {
-                    if (stale.contains(nxt))
+                    // We want to allow any discovery of dest.
+                    if (nxt != dest && visited.contains(nxt)) {
                         continue;
+                    }
                     bestPrev.computeIfAbsent(nxt, k -> new ArrayList<>()).add(current);
                     nextQueue.add(nxt);
                 }
             }
-            for (Segment current : queue) {
-                for (Segment nxt : succ.get(current))
-                    stale.add(nxt);
-            }
-            queue = nextQueue;
-            if (shouldReturn)
+
+            if (nextQueue.contains(dest)) {
                 return bestPrev;
+            }
+
+            visited.addAll(nextQueue);
+
+            queue = nextQueue;
+            depth++;
+            System.out.println(depth);
         }
-        // Upon reaching this, we already know there is no path.
-        return null;
+        // Upon reaching this, we already know there is no path, which should never happen.
+        throw new RuntimeException(String.format("Path not found from %s to %s", start, dest));
     }
 
     private static Map<Segment, List<Segment>> pruneToDest(Map<Segment, List<Segment>> bestPrev, Segment dest) {
@@ -244,9 +242,11 @@ public class Pathfinder {
         for (Segment node : keep) {
             if (bestPrev.containsKey(node)) {
                 List<Segment> parents = new ArrayList<>();
-                for (Segment prev : bestPrev.get(node))
-                    if (keep.contains(prev))
+                for (Segment prev : bestPrev.get(node)) {
+                    if (keep.contains(prev)) {
                         parents.add(prev);
+                    }
+                }
                 result.put(node, parents);
             }
         }
@@ -256,22 +256,56 @@ public class Pathfinder {
     private static Map<Segment, List<Segment>> reverseDag(Map<Segment, List<Segment>> prunedPrev, Segment start,
             Segment dest) {
         Map<Segment, List<Segment>> forward = new LinkedHashMap<>();
-        for (Segment node : prunedPrev.keySet())
+        for (Segment node : prunedPrev.keySet()) {
             forward.put(node, new ArrayList<>());
+        }
         forward.putIfAbsent(start, new ArrayList<>());
 
         for (Map.Entry<Segment, List<Segment>> e : prunedPrev.entrySet()) {
             Segment child = e.getKey();
-            for (Segment parent : e.getValue())
+            for (Segment parent : e.getValue()) {
                 forward.computeIfAbsent(parent, k -> new ArrayList<>()).add(child);
+            }
         }
         forward.remove(dest);
         return forward;
     }
 
+    private static final Map<Segment, List<Segment>> KH_ST_LOOP_F = Map.of(
+            Segment.KH_ST_F, List.of(Segment.KH_ST_6_F),
+            Segment.KH_ST_6_F, List.of(Segment.KH_LN_0_F),
+            Segment.KH_LN_0_F, List.of(Segment.KH_LN_1_F),
+            Segment.KH_LN_1_F, List.of(Segment.KH_LN_2_F),
+            Segment.KH_LN_2_F, List.of(Segment.KH_LN_F),
+            Segment.KH_LN_F, List.of(Segment.KH_LN_7_F),
+            Segment.KH_LN_7_F, List.of(Segment.KH_LN_8_F),
+            Segment.KH_LN_8_F, List.of(Segment.KH_ST_0_F),
+            Segment.KH_ST_0_F, List.of(Segment.KH_ST_F)
+    );
+
+    private static final Map<Segment, List<Segment>> KH_ST_LOOP_B = Map.of(
+            Segment.KH_ST_B, List.of(Segment.KH_ST_0_B),
+            Segment.KH_ST_0_B, List.of(Segment.KH_LN_8_B),
+            Segment.KH_LN_8_B, List.of(Segment.KH_LN_7_B),
+            Segment.KH_LN_7_B, List.of(Segment.KH_LN_B),
+            Segment.KH_LN_B, List.of(Segment.KH_LN_2_B),
+            Segment.KH_LN_2_B, List.of(Segment.KH_LN_1_B),
+            Segment.KH_LN_1_B, List.of(Segment.KH_LN_0_B),
+            Segment.KH_LN_0_B, List.of(Segment.KH_ST_6_B),
+            Segment.KH_ST_6_B, List.of(Segment.KH_ST_B)
+    );
+
     // Main method to be exposed
     public static Map<Segment, List<Segment>> findShortestPaths(Segment start, Segment dest) {
-        return reverseDag(pruneToDest(bfsShortestPaths(start, dest), dest), start, dest);
+        // Hardcoded paths because the shortest paths use the outer and inner circle.
+        // While being faster, they can't buffer trains that well, and we want KHP to stay on the KHP.
+        if (start == Segment.KH_ST_F && dest == Segment.KH_ST_F) {
+            return KH_ST_LOOP_F;
+        } else if (start == Segment.KH_ST_B && dest == Segment.KH_ST_B) {
+            return KH_ST_LOOP_B;
+        } else {
+            return reverseDag(pruneToDest(bfsShortestPaths(start, dest), dest), start, dest);
+        }
     }
 
     // Vibe-coded printing methods which serve to generate usable String
@@ -280,8 +314,9 @@ public class Pathfinder {
         StringBuilder currStr = new StringBuilder("{");
         for (Map.Entry<Segment, List<Segment>> e : dag.entrySet()) {
             currStr.append(e.getKey()).append(": [");
-            for (Segment w : e.getValue())
+            for (Segment w : e.getValue()) {
                 currStr.append(w).append(", ");
+            }
             currStr.setLength(currStr.length() - 2);
             currStr.append("], ");
         }
@@ -310,33 +345,41 @@ public class Pathfinder {
                 seen.add(node);
                 nodes.add(node);
             }
-            for (Segment s : e.getValue())
+            for (Segment s : e.getValue()) {
                 if (!seen.contains(s)) {
                     seen.add(s);
                     nodes.add(s);
                 }
+            }
         }
 
         Map<Segment, List<Segment>> children = new LinkedHashMap<>();
-        for (Segment n : nodes)
+        for (Segment n : nodes) {
             children.put(n, new ArrayList<>(dag.getOrDefault(n, Collections.emptyList())));
+        }
 
         Map<Segment, Integer> inDegree = new LinkedHashMap<>();
-        for (Segment n : nodes)
+        for (Segment n : nodes) {
             inDegree.put(n, 0);
-        for (Segment n : nodes)
-            for (Segment s : children.get(n))
+        }
+        for (Segment n : nodes) {
+            for (Segment s : children.get(n)) {
                 inDegree.put(s, inDegree.get(s) + 1);
+            }
+        }
 
         List<Segment> roots = new ArrayList<>();
-        for (Segment n : nodes)
-            if (inDegree.get(n) == 0)
+        for (Segment n : nodes) {
+            if (inDegree.get(n) == 0) {
                 roots.add(n);
+            }
+        }
 
         Set<Segment> expanded = new HashSet<>();
         for (int i = 0; i < roots.size(); i++) {
-            if (i > 0)
+            if (i > 0) {
                 System.out.println();
+            }
             emit(roots.get(i), "", true, true, children, expanded);
         }
     }
@@ -356,8 +399,9 @@ public class Pathfinder {
             childPrefix = prefix + (isLast ? "  " : "| ");
         }
 
-        if (already)
+        if (already) {
             return;
+        }
         expanded.add(node);
 
         List<Segment> kids = children.get(node);
@@ -368,9 +412,11 @@ public class Pathfinder {
 
     // Methods for testing
     public static void calculateAllPossiblePaths() {
-        for (Segment start : Segment.values())
-            for (Segment dest : Segment.values())
+        for (Segment start : Segment.values()) {
+            for (Segment dest : Segment.values()) {
                 System.out.println(findShortestPaths(start, dest));
+            }
+        }
 
     }
 
