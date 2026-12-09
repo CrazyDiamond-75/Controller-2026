@@ -1,6 +1,9 @@
 # VS Code stuff, e.g., settings
 .vscode
-controller.jar
+
+# Java stuff
+*.jar
+*.class
 
 # Ironically, ignore the submodules
 interface

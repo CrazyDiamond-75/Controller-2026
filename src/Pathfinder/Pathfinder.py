@@ -441,7 +441,15 @@ def calculate_all_possible_paths() -> None:
             if dest in [OC_ST_0, OC_ST_4]:
                 continue
 
-            print(find_shortest_paths(start, dest))
+            res = find_shortest_paths(start, dest)
+            print(res)
+            # To compare with Java version
+            # print("{", end="")
+            # for i, (parent, children) in enumerate(res.items()):
+            #     print(f"{parent}={children}", end="")
+            #     if i < len(res.items()) - 1:
+            #         print(", ", end="")
+            # print("}")
 
 
 def calculate_all_user_viable_paths() -> None:
@@ -474,7 +482,8 @@ def calculate_all_user_viable_paths() -> None:
             print(find_shortest_paths(start, dest))
 
 
-# calculate_all_possible_paths()
+calculate_all_possible_paths()
+exit(0)
 # calculate_all_user_viable_paths()
 
 # Produces a very funny path. But it is legal,
