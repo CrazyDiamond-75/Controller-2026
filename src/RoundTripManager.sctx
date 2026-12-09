@@ -1,0 +1,94 @@
+import "RenamedInterface.sctx"
+import "RoundTripPresentation.sctx"
+import "Signals.sctx"
+
+scchart RoundTripManager {
+
+    /**
+    some interface stuff still remains. Constants are now imported.
+    */
+    input int contacts[48][2][2]
+    output bool points[30]
+
+    // WARNING: This breaks RailSL probably
+    output int trackSpeeds[48]
+
+    // Missing stuff here:
+    output bool signals[48][2][3]  
+
+    output bool closeGate
+    output bool muteBell
+
+    output bool lights[24]
+
+
+    bool isDone0 = false
+    bool isDone1 = false
+    bool isDone2 = false
+
+    bool isDoneSignals = false
+
+    int lightCounter = 0
+
+    initial state lightSwitcher
+    if lightCounter < 12
+    do lights[lightCounter] = true;
+         lightCounter += 1
+    go to lightSwitcher
+    do lightCounter = 0
+    go to signalSwitcher
+
+    state signalSwitcher{
+        initial state signalSwitcherInner is SignalController(lightCounter to trackNumber,
+                                             isDoneSignals to isDoneSelf,
+                                             false to setRed)
+    }
+    if isDoneSignals && lightCounter < 47
+    do lightCounter += 1
+    go to signalSwitcher
+    if isDoneSignals && lightCounter == 47
+    go to manager
+
+/*     state signalSwitcher
+    if lightCounter < 48 && scchart(RoundTripPresentation).signalNumbers[lightCounter] == 2
+    do signals[lightCounter][0][0] = true;
+       signals[lightCounter][1][0] = true;
+       lightCounter += 1
+    go to signalSwitcher
+    if lightCounter < 48 && scchart(RoundTripPresentation).signalNumbers[lightCounter] == 1
+    do signals[lightCounter][1][0] = true;
+       lightCounter += 1
+    go to signalSwitcher
+    if lightCounter < 48 && scchart(RoundTripPresentation).signalNumbers[lightCounter] == 0
+    do lightCounter += 1
+    go to signalSwitcher
+    do lightCounter = 0
+    go to manager */
+
+    state manager {
+        entry do lights[0] = true;
+                 lights[1] = true;
+                 lights[2] = true;
+                 lights[3] = true;
+                 lights[4] = true;
+                 lights[5] = true
+        region RoundTrip0{
+            initial state roundTrip0 is RoundTripPresentation(isDone0 to isDoneSelf,
+                                                              0 to routeNumber)
+        }
+        region RoundTrip1{
+            initial state roundTrip1 is RoundTripPresentation(isDone1 to isDoneSelf,
+                                                              1 to routeNumber)
+        }
+        region RoundTrip2{
+            initial state roundTrip2 is RoundTripPresentation(isDone2 to isDoneSelf,
+                                                              2 to routeNumber)
+        }
+    }
+    if (isDone0 && isDone1 && isDone2)
+      go to finalState
+
+    final state finalState{
+        entry do `System.out.printf("RoundTripManager Finished\n");`
+    }
+}

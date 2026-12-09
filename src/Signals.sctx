@@ -1,0 +1,59 @@
+import "RenamedInterface.sctx"
+
+scchart SignalController{
+
+    /**
+    some interface stuff still remains. Constants are now imported.
+    */
+    input int contacts[48][2][2]
+    output bool points[30]
+
+    // WARNING: This breaks RailSL probably
+    output int trackSpeeds[48]
+
+    // Missing stuff here:
+    output bool signals[48][2][3]  
+
+    output bool closeGate
+    output bool muteBell
+
+    output bool lights[24]
+
+    input int trackNumber
+    input bool setRed
+    output bool isDoneSelf
+
+    // denotes how many lights are present per track part. Should ultimately be part of the interface and also
+    // inform, whether a signal has a yellow light or not.
+    const int signalNumbers[48] = {0, 2, 2, 2, 2, 2,
+                                 0, 2, 2, 2, 2, 2,
+                                 2, 2, 2, 2, 2, 2,
+                                 0, 1, 1, 1, 0, 1,
+                                 1, 1, 1, 1, 1, 0,
+                                 0, 1, 1, 1, 1, 1,
+                                 1, 0, 1, 1, 1, 0,
+                                 1, 1, 1, 0, 1, 1}
+    initial state init{
+        entry do isDoneSelf = false
+    }
+      if signalNumbers[trackNumber] == 2
+      do signals[trackNumber][0][0] = !setRed;
+         signals[trackNumber][1][0] = !setRed;
+         signals[trackNumber][0][2] = setRed;
+         signals[trackNumber][1][2] = setRed
+      go to finalState
+
+      if signalNumbers[trackNumber] == 1
+      do signals[trackNumber][1][0] = !setRed;
+         signals[trackNumber][1][2] = setRed
+      go to finalState
+
+      if signalNumbers[trackNumber] == 0
+      go to finalState
+
+    final state finalState{
+        entry do isDoneSelf = true
+                 ; `System.out.printf("SignalController for track %d finished\n", trackNumber);`
+    }
+    
+}

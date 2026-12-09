@@ -168,13 +168,13 @@ scchart Switches{
         go to Final
 
         if secondTrack == scchart(RI).OC_LN_5
-        do points[27] = scchart(RI).STRAIGHT;
-           points[28] = scchart(RI).STRAIGHT
+        do points[27] = scchart(RI).BRANCH;
+           points[28] = scchart(RI).BRANCH
         go to Final
 
         if secondTrack == scchart(RI).KIO_LN_1
-        do points[27] = scchart(RI).STRAIGHT;
-           points[28] = scchart(RI).BRANCH
+        do points[27] = scchart(RI).BRANCH;
+           points[28] = scchart(RI).STRAIGHT
         go to Final
         go to Final
 
@@ -198,9 +198,9 @@ scchart Switches{
            points[17] = scchart(RI).STRAIGHT
         go to Final
 
-        if secondTrack == scchart(RI).KIO_LN_1
-        do points[16] = scchart(RI).BRANCH;
-           points[17] = scchart(RI).STRAIGHT
+        if secondTrack == scchart(RI).KIO_LN_0
+        do points[16] = scchart(RI).STRAIGHT;
+           points[17] = scchart(RI).BRANCH
         go to Final
         go to Final
 
@@ -208,6 +208,7 @@ scchart Switches{
         if secondTrack == scchart(RI).IC_ST_3
         do points[19] = scchart(RI).STRAIGHT;
            points[20] = scchart(RI).BRANCH
+           ; `System.out.printf("ICST0 to ICST3\n");`
         go to Final
 
         if secondTrack == scchart(RI).IC_ST_2
@@ -225,7 +226,8 @@ scchart Switches{
 
         if secondTrack == scchart(RI).OC_LN_0
         do points[16] = scchart(RI).BRANCH;
-           points[17] = scchart(RI).BRANCH
+           points[17] = scchart(RI).STRAIGHT;
+           points[18] = scchart(RI).BRANCH
         go to Final
 
         if secondTrack == scchart(RI).KIO_LN_0
@@ -255,13 +257,14 @@ scchart Switches{
         go to Final
 
         if secondTrack == scchart(RI).OC_LN_5
-        do points[27] = scchart(RI).BRANCH;
+        do points[27] = scchart(RI).STRAIGHT;
+           points[28] = scchart(RI).BRANCH;
            points[29] = scchart(RI).BRANCH
         go to Final
 
         if secondTrack == scchart(RI).KIO_LN_1
-        do points[27] = scchart(RI).BRANCH;
-           points[28] = scchart(RI).BRANCH;
+        do points[27] = scchart(RI).STRAIGHT;
+           points[28] = scchart(RI).STRAIGHT;
            points[29] = scchart(RI).BRANCH
         go to Final
         go to Final

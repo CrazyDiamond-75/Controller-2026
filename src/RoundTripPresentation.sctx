@@ -1,0 +1,199 @@
+import "Switches.sctx"
+import "RenamedInterface.sctx"
+import "Signals.sctx"
+/**
+This chart lets a train positioned on KH_ST_5 make an entire round trip clock-wise.
+It uses parts from "Interface.sctx". For now, these are not imported, but
+rather copied into this file. This is because the import feature is not yet implemented in the compiler.
+
+Furthermore, some parts of this file may need to be changed once 
+testing is possible/the compiler has new syntax/i understand more o the syntax.
+In particular, this concerns:
+
+    importing the interface completely
+
+    join
+    
+    Finding a better way to determine the final track (is checking the last element thesible right now?)
+*/
+
+scchart RoundTripPresentation {
+
+    /**
+    some interface stuff still remains. Constants are now imported.
+    */
+    input int contacts[48][2][2]
+    output bool points[30]
+
+    // WARNING: This breaks RailSL probably
+    output int trackSpeeds[48]
+
+    // Missing stuff here:
+    output bool signals[48][2][3]  
+
+    output bool closeGate
+    output bool muteBell
+
+    output bool lights[24]
+
+    input int routeNumber
+    output bool isDoneSelf
+
+
+    int route[20]
+    int routes[3][20] = {{scchart(RI).KH_ST_5, 
+                            scchart(RI).KH_ST_6, 
+                            scchart(RI).KH_LN_0, 
+                            scchart(RI).KH_LN_1, 
+                            scchart(RI).KH_LN_2, 
+                            scchart(RI).KH_LN_3, 
+                            scchart(RI).KH_LN_5, 
+                            scchart(RI).KH_LN_7, 
+                            scchart(RI).KH_LN_8, 
+                            scchart(RI).KH_ST_0, 
+                            scchart(RI).KH_ST_5},
+                         {scchart(RI).OC_ST_3, 
+                            scchart(RI).OC_ST_4, 
+                            scchart(RI).KIO_LN_0, 
+                            scchart(RI).KH_ST_0, 
+                            scchart(RI).KH_ST_5, 
+                            scchart(RI).KH_ST_6, 
+                            scchart(RI).KIO_LN_1, 
+                            scchart(RI).OC_ST_0, 
+                            scchart(RI).OC_ST_3},
+                         {scchart(RI).IC_ST_3, 
+                            scchart(RI).IC_ST_4, 
+                            scchart(RI).IC_LN_0,  
+                            scchart(RI).IC_LN_1, 
+                            scchart(RI).IC_LN_2, 
+                            scchart(RI).IC_LN_3, 
+                            scchart(RI).IC_LN_4, 
+                            scchart(RI).IC_JCT_0,
+                            scchart(RI).IC_LN_5, 
+                            scchart(RI).IC_ST_0,
+                            scchart(RI).IC_ST_3}}
+    int routeCounter = 0
+    int defaultSpeed = 200
+    int finalTrack = 0
+    int resetIndex = 0
+
+    bool isDoneSwitches
+    bool isDoneSignals
+
+    // sets whether a track has contacts or not. Potentially nicer to do this using track names so changing
+    // the order of tracks does not break this, but for now this is easier to implement.
+    // for now, the blue tracks between green and yellow are set to false as these potentially behave
+    // incorrectly. SHOULD TEST THIS SOON!!!!
+    const bool hasContacts[48] = {false, true, true, true, true, true,
+                                 false, true, true, true, true, true,
+                                 true, true, true, true, true, true,
+                                 false, true, true, true, false, true,
+                                 true, true, true, true, true, false,
+                                 false, true, true, true, true, true,
+                                 true, false, true, true, true, false,
+                                 false, false, false, false, false, false}
+
+
+    /**Sets the route until importing PathFinding works. Same for switches.
+       Furthermore, the speed of the first Track is set. leads to setSpeeds instead 
+       of onTrack so this works if the train starts on/past a signal (like in the simulation)*/
+    initial state Init
+      do route = routes[routeNumber];
+         trackSpeeds[route[routeCounter]] = defaultSpeed;
+         isDoneSelf = false
+      go to setSuper
+
+    /**Checks, when the first magnet reaches the end of the current Track*/
+    state onTrack
+      if (contacts[route[routeCounter]][1][1]%2 == 1)
+      go to setSuper
+
+    /**
+    Handles switches using "Switches.sctx".
+    */
+    state setSuper{
+      initial state setSwitches is Switches(route[routeCounter] to startingTrack, 
+                                            route[routeCounter + 1] to endingTrack,
+                                            points to points,
+                                            isDoneSwitches to isDone)
+    }
+      if isDoneSwitches
+      go to setSignals
+
+
+   state setSignals {
+        initial state setSignalsInner is SignalController(route[routeCounter+1] to trackNumber,
+                                                 isDoneSignals to isDoneSelf,
+                                                 true to setRed)
+   }
+      if isDoneSignals
+      go to setSpeeds
+
+   /**Sets Speeds for the upcoming Tracks*/
+    state setSpeeds{
+      entry do routeCounter++;
+               trackSpeeds[route[routeCounter]] = defaultSpeed
+    }
+      if route[routeCounter] == route[finalTrack]
+      do `System.out.printf("RouteCounter: %d, FinalTrack: %d\n", routeCounter, finalTrack);`
+      go to waitForFirstMagnetEnd
+
+      if hasContacts[route[routeCounter]] == false
+      go to setSuper
+
+      if hasContacts[route[routeCounter]] == true
+      go to waitForFirstMagnet
+
+    /**
+    waits for the first wheel to set the contacts counter to an uneven number before going to the next state.
+    */
+    state waitForFirstMagnet
+      if (contacts[route[routeCounter]][0][1]%2 == 1) 
+      go to endOfTrack
+   
+   /**checks, when the last magnet of the train reaches the start of the next Track with Signals*/
+    state endOfTrack
+      if (contacts[route[routeCounter]][0][1]%2 == 0) 
+      do resetIndex = 0
+/*       ;signals[route[routeCounter]][0][0] = true */
+      go to resetSignals
+
+
+    state resetSignals{
+        initial state resetSignalsInner is SignalController(route[routeCounter - (resetIndex + 1)] to trackNumber,
+                                                            isDoneSignals to isDoneSelf,
+                                                            false to setRed)
+    }
+      if isDoneSignals
+      go to resetSpeeds
+
+   /**sets speeds back to 0 for previous Tracks. In hindsight, not doing this is probably fine and easier.*/
+    state resetSpeeds{
+      entry do resetIndex++;
+               trackSpeeds[route[routeCounter - resetIndex]] = 0
+    }
+      if hasContacts[route[routeCounter - resetIndex]] == false
+      go to resetSignals
+
+      if hasContacts[route[routeCounter - resetIndex]] == true
+      go to onTrack
+
+    /**
+    waits for the first wheel to set the contacts counter to an uneven number before going to the next state.
+    */
+    state waitForFirstMagnetEnd
+      if (contacts[route[routeCounter]][0][1]%2 == 1) 
+      go to endOfTrip
+
+   /**checks, when the Loop is complete*/
+    state endOfTrip
+      if (contacts[route[routeCounter]][0][1]%2 == 0) 
+      do trackSpeeds[route[routeCounter]] = 0
+      go to Finished
+
+    final state Finished{
+        entry do isDoneSelf = true;
+        `System.out.printf("RoundTripPresentation Finished\n");`
+    }
+
+}
