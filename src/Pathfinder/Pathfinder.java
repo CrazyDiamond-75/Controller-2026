@@ -184,7 +184,7 @@ public class Pathfinder {
 
     private static Map<Segment, List<Segment>> bfsShortestPaths(Segment start, Segment dest) {
         if (!(Segment.USABLE.containsAll(EnumSet.of(start, dest)))) {
-            throw new IllegalArgumentException("Invalid start or destination.");
+            throw new IllegalArgumentException("Not allowed start or destination.");
         }
 
         // Stores the DAG later, iteratively built.
@@ -218,7 +218,7 @@ public class Pathfinder {
 
             queue = nextQueue;
             depth++;
-            System.out.println(depth);
+            // System.out.println(depth);
         }
         // Upon reaching this, we already know there is no path, which should never happen.
         throw new RuntimeException(String.format("Path not found from %s to %s", start, dest));
@@ -272,7 +272,7 @@ public class Pathfinder {
     }
 
     private static final Map<Segment, List<Segment>> KH_ST_LOOP_F = Map.of(
-            Segment.KH_ST_F, List.of(Segment.KH_ST_6_F),
+            // Segment.KH_ST_F, List.of(Segment.KH_ST_6_F),
             Segment.KH_ST_6_F, List.of(Segment.KH_LN_0_F),
             Segment.KH_LN_0_F, List.of(Segment.KH_LN_1_F),
             Segment.KH_LN_1_F, List.of(Segment.KH_LN_2_F),
@@ -284,7 +284,7 @@ public class Pathfinder {
     );
 
     private static final Map<Segment, List<Segment>> KH_ST_LOOP_B = Map.of(
-            Segment.KH_ST_B, List.of(Segment.KH_ST_0_B),
+            // Segment.KH_ST_B, List.of(Segment.KH_ST_0_B),
             Segment.KH_ST_0_B, List.of(Segment.KH_LN_8_B),
             Segment.KH_LN_8_B, List.of(Segment.KH_LN_7_B),
             Segment.KH_LN_7_B, List.of(Segment.KH_LN_B),
