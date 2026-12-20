@@ -21,6 +21,9 @@ scchart RoundTripManager {
 
     output bool lights[24]
 
+    // Needed with new interface
+    output float sleepT
+    input float deltaT
 
     bool isDone0 = false
     bool isDone1 = false

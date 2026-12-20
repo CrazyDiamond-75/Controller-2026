@@ -5,6 +5,11 @@ scchart RI {
 
     //needed for timed automata. Doesn't work currently.
     // clock clk
+    
+    // Needed with new interface (currently redeclared)
+    // output int sleepT
+    // input int deltaT
+
     // WARNING: This breaks RailSL probably
     const int DIR_NONE = 0
     const int DIR_FORWARD = 1

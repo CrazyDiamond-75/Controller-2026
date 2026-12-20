@@ -28,4 +28,4 @@ bash "$SCRIPT_DIR/interface/compile_sctx.sh" ./tmp/*
 mvn -f "$SCRIPT_DIR/interface/pom.xml" install
 
 # Move and rename generated Interface jar
-mv "$SCRIPT_DIR/interface/target/interface-0.1-jar-with-dependencies.jar" controller.jar
+mv "$SCRIPT_DIR/interface/target/interface.jar" controller.jar
